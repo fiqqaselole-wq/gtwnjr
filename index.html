@@ -3,173 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>KryptChat — Encrypted Chat Room</title>
+  <title>PulseRoom — Encrypted Chat Room</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="dark"] {
-      --bg-app: #0b0e11;
-      --bg-shell: #0f1317;
-      --bg-surface: #14191f;
-      --bg-elevated: #1b222a;
-      --bg-hover: #232c37;
-      --bg-input: #0c1014;
-      --border-hairline: rgba(255, 255, 255, 0.08);
-      --border-soft: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.28);
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #8b98a8;
-      --text-dim: #64748b;
-      --accent: #e2e8f0;
-      --accent-ink: #090d11;
-      --bubble-self: #e6edf3;
-      --bubble-self-ink: #0a0e12;
-      --bubble-other: #171d24;
-      --bubble-other-ink: #f1f5f9;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --wall-pattern: rgba(255, 255, 255, 0.025);
-      --shadow-elev: 0 18px 44px rgba(0, 0, 0, 0.45);
+      --bg-page: radial-gradient(circle at 50% -15%, #1d1d1d 0%, #070707 58%, #020202 100%);
+      --bg-shell: #080808;
+      --bg-header: #0d0d0d;
+      --bg-card: #121212;
+      --bg-card-2: #181818;
+      --bg-input: #0a0a0a;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --ink: #ffffff;
+      --ink-muted: #a1a1aa;
+      --ink-dim: #71717a;
+      --accent: #ffffff;
+      --accent-ink: #060606;
+      --bubble-self: #ffffff;
+      --bubble-self-ink: #060606;
+      --bubble-other: #161616;
+      --bubble-other-ink: #f4f4f5;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     [data-theme="light"] {
-      --bg-app: #e9edf2;
-      --bg-shell: #f4f6f8;
-      --bg-surface: #ffffff;
-      --bg-elevated: #eef2f6;
-      --bg-hover: #e2e8f0;
-      --bg-input: #f8fafc;
-      --border-hairline: rgba(15, 23, 42, 0.08);
-      --border-soft: rgba(15, 23, 42, 0.14);
-      --border-strong: rgba(15, 23, 42, 0.28);
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --text-dim: #94a3b8;
-      --accent: #0f172a;
+      --bg-page: radial-gradient(circle at 50% -15%, #ffffff 0%, #ececec 62%, #e2e2e2 100%);
+      --bg-shell: #ffffff;
+      --bg-header: #fafafa;
+      --bg-card: #f5f5f5;
+      --bg-card-2: #ebebeb;
+      --bg-input: #ffffff;
+      --border: rgba(0, 0, 0, 0.1);
+      --border-strong: rgba(0, 0, 0, 0.22);
+      --ink: #09090b;
+      --ink-muted: #52525b;
+      --ink-dim: #71717a;
+      --accent: #09090b;
       --accent-ink: #ffffff;
-      --bubble-self: #0f172a;
+      --bubble-self: #09090b;
       --bubble-self-ink: #ffffff;
-      --bubble-other: #ffffff;
-      --bubble-other-ink: #0f172a;
-      --danger: #dc2626;
-      --ok: #16a34a;
-      --wall-pattern: rgba(15, 23, 42, 0.035);
-      --shadow-elev: 0 14px 32px rgba(15, 23, 42, 0.08);
+      --bubble-other: #f2f2f3;
+      --bubble-other-ink: #09090b;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
       width: 100%;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
-      -webkit-font-smoothing: antialiased;
     }
 
-    input, textarea, select {
-      user-select: text;
-      -webkit-user-select: text;
-      font-family: inherit;
-    }
+    input, textarea, select { user-select: text; -webkit-user-select: text; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
 
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    @keyframes viewEnter {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes msgPop {
-      from { opacity: 0; transform: translateY(6px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    .screen { display: none; width: 100%; height: 100dvh; }
+    .screen.active { display: flex; animation: fadeSlide 0.22s ease; }
 
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    /* App Container */
-    .app-shell {
-      display: none;
-      flex-direction: column;
+    /* AUTH SCREEN */
+    .auth-wrap {
       width: 100%;
-      max-width: 560px;
-      height: 100dvh;
-      margin: 0 auto;
-      background: var(--bg-shell);
-      border-left: 1px solid var(--border-hairline);
-      border-right: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-elev);
-      overflow: hidden;
-    }
-
-    .app-shell.active {
+      height: 100%;
       display: flex;
-      animation: viewEnter 0.22s ease;
-    }
-
-    /* Auth Screen */
-    .auth-screen {
-      display: none;
-      width: 100%;
-      height: 100dvh;
-      overflow-y: auto;
-      padding: 20px;
       align-items: center;
       justify-content: center;
-      background: var(--bg-app);
-    }
-
-    .auth-screen.active {
-      display: flex;
-      animation: viewEnter 0.24s ease;
+      padding: 18px;
+      overflow-y: auto;
     }
 
     .auth-card {
       width: 100%;
       max-width: 400px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 24px 20px;
-      box-shadow: var(--shadow-elev);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .brand-mark {
+    .brand-left {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .logo-box {
+    .logo-mark {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--accent);
       color: var(--accent-ink);
       display: flex;
@@ -182,54 +126,46 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
-      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.16s ease;
     }
 
-    .icon-btn:hover {
-      background: var(--bg-hover);
-      border-color: var(--border-soft);
-    }
-
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
+    .icon-btn:active { transform: scale(0.95); }
 
     .btn-google {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
+      font-family: inherit;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 9px;
       cursor: pointer;
-      transition: opacity 0.16s ease, transform 0.14s ease;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
 
-    .btn-google:hover { opacity: 0.94; }
-    .btn-google:active { transform: scale(0.985); }
+    .btn-google:active { transform: scale(0.98); }
 
     .divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 16px 0;
-      color: var(--text-dim);
+      margin: 14px 0;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--ink-dim);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
@@ -238,153 +174,113 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: var(--border-hairline);
+      background: var(--border);
     }
 
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
+      gap: 5px;
       padding: 4px;
       border-radius: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-hairline);
-      margin-bottom: 14px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
     .auth-tab {
-      padding: 8px;
+      padding: 7px 10px;
       border: none;
       border-radius: 9px;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 600;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease;
     }
 
     .auth-tab.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-weight: 700;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      background: var(--accent);
+      color: var(--accent-ink);
     }
 
-    .field-group {
-      margin-bottom: 11px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    .field-input {
+    .field {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border-hairline);
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
       background: var(--bg-input);
-      color: var(--text-primary);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 13.5px;
       outline: none;
+      margin-bottom: 10px;
       transition: border-color 0.16s ease;
     }
 
-    .field-input:focus {
-      border-color: var(--border-strong);
-    }
+    .field:focus { border-color: var(--accent); }
 
     .btn-primary {
       width: 100%;
       padding: 11px 14px;
       border-radius: 12px;
-      border: 1px solid var(--accent);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+
+    .btn-primary.solid {
       background: var(--accent);
       color: var(--accent-ink);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.16s ease, transform 0.14s ease;
+      border-color: var(--accent);
     }
 
-    .btn-primary:hover { opacity: 0.94; }
-    .btn-primary:active { transform: scale(0.985); }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary:active { transform: scale(0.98); }
 
-    .btn-secondary {
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.16s ease, transform 0.14s ease;
-    }
-
-    .btn-secondary:hover { background: var(--bg-hover); }
-    .btn-secondary:active { transform: scale(0.97); }
-
-    .btn-danger {
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12);
-      color: #f87171;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.16s ease;
-    }
-
-    [data-theme="light"] .btn-danger {
-      color: #b91c1c;
-      background: rgba(220, 38, 38, 0.08);
-    }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.2);
-    }
-
-    .notice {
+    .auth-notice {
       display: none;
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 10px 12px;
       border-radius: 11px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
       font-size: 12px;
       line-height: 1.45;
-      color: var(--text-secondary);
+      color: var(--ink);
     }
 
-    /* Top Header */
-    .top-header {
+    /* MAIN APP SHELL */
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-shell);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .topbar {
       flex-shrink: 0;
-      padding: calc(10px + var(--safe-top)) 14px 10px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-hairline);
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .header-left {
+    .topbar-user {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -395,53 +291,34 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       flex-shrink: 0;
+      border: 1px solid var(--border-strong);
     }
 
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .header-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-sub {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 1px;
-    }
-
-    .e2ee-tag {
+    .e2ee-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
       font-size: 10px;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: var(--ink-muted);
     }
 
-    /* Main Content Area */
-    .main-area {
+    .content-area {
       flex: 1;
       min-height: 0;
       display: flex;
@@ -449,7 +326,7 @@
       overflow: hidden;
     }
 
-    .tab-panel {
+    .tab-pane {
       display: none;
       flex: 1;
       min-height: 0;
@@ -457,847 +334,477 @@
       overflow: hidden;
     }
 
-    .tab-panel.active {
+    .tab-pane.active {
       display: flex;
-      animation: viewEnter 0.18s ease;
+      animation: fadeSlide 0.18s ease;
     }
 
-    /* Thread selector strip (Room / Friend DMs) without exposing 6-digit code */
-    .conv-strip {
+    /* CHAT PANE */
+    .chat-subbar {
       flex-shrink: 0;
+      padding: 7px 12px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .friend-pills {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 12px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-hairline);
       overflow-x: auto;
       scrollbar-width: none;
     }
 
-    .conv-strip::-webkit-scrollbar { display: none; }
+    .friend-pills::-webkit-scrollbar { display: none; }
 
-    .conv-pill {
-      padding: 5px 11px;
+    .f-chip {
+      padding: 5px 10px;
       border-radius: 999px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-input);
-      color: var(--text-muted);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-muted);
       font-size: 11.5px;
-      font-weight: 600;
-      white-space: nowrap;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .conv-pill.active {
+    .f-chip.active {
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
     }
 
-    /* Chat Thread */
-    .chat-thread {
+    .thread {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 14px 12px 16px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background-color: var(--bg-shell);
-      background-image: radial-gradient(var(--wall-pattern) 1px, transparent 0);
-      background-size: 20px 20px;
-    }
-
-    .bubble-wrap {
-      display: flex;
-      flex-direction: column;
-      max-width: 82%;
-      animation: msgPop 0.18s ease;
-    }
-
-    .bubble-wrap.self {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .bubble-wrap.other {
-      align-self: flex-start;
-      align-items: flex-start;
     }
 
     .bubble {
+      max-width: 82%;
       padding: 9px 12px;
-      border-radius: 15px;
-      font-size: 13.5px;
-      line-height: 1.42;
+      border-radius: 16px;
+      animation: fadeSlide 0.18s ease;
       word-break: break-word;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
 
-    .bubble-wrap.other .bubble {
+    .bubble.other {
+      align-self: flex-start;
       background: var(--bubble-other);
       color: var(--bubble-other-ink);
-      border: 1px solid var(--border-hairline);
-      border-top-left-radius: 4px;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
     }
 
-    .bubble-wrap.self .bubble {
+    .bubble.self {
+      align-self: flex-end;
       background: var(--bubble-self);
       color: var(--bubble-self-ink);
-      border-top-right-radius: 4px;
+      border: 1px solid var(--accent);
+      border-bottom-right-radius: 4px;
     }
 
-    .sender-label {
-      font-size: 11px;
+    .bubble img.chat-img {
+      max-width: 220px;
+      max-height: 220px;
+      border-radius: 10px;
+      display: block;
+      margin-top: 4px;
+      object-fit: cover;
+    }
+
+    .file-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.16);
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-      padding: 0 2px;
+      text-decoration: none;
+      color: inherit;
     }
 
     .bubble-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 3px;
-      padding: 0 3px;
-      font-size: 10px;
-      color: var(--text-dim);
-    }
-
-    .msg-del {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .msg-del:hover {
-      color: var(--danger);
-    }
-
-    .media-img {
-      display: block;
-      max-width: 230px;
-      max-height: 240px;
-      border-radius: 10px;
-      margin-top: 4px;
-      object-fit: cover;
-      border: 1px solid var(--border-hairline);
-    }
-
-    .file-card {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(128, 128, 128, 0.14);
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .vn-player {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-      min-width: 185px;
-    }
-
-    .vn-player audio {
-      height: 30px;
-      width: 100%;
-      max-width: 220px;
-    }
-
-    /* Attachment strip above composer */
-    .draft-strip {
-      display: none;
-      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 12px;
-      background: var(--bg-elevated);
-      border-top: 1px solid var(--border-hairline);
-      font-size: 12px;
-      color: var(--text-secondary);
+      margin-top: 4px;
+      font-size: 10px;
+      opacity: 0.65;
     }
 
-    .draft-strip.active {
-      display: flex;
-    }
-
-    /* Chat Composer */
     .composer {
       flex-shrink: 0;
-      padding: 8px 10px calc(9px + var(--safe-bottom));
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-hairline);
+      padding: 8px 10px calc(8px + var(--safe-bottom));
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .composer-input {
+    .chat-input {
       flex: 1;
       min-width: 0;
       padding: 10px 13px;
       border-radius: 20px;
-      border: 1px solid var(--border-hairline);
+      border: 1px solid var(--border-strong);
       background: var(--bg-input);
-      color: var(--text-primary);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 13.5px;
       outline: none;
-      transition: border-color 0.16s ease;
     }
 
-    .composer-input:focus {
-      border-color: var(--border-strong);
-    }
+    .chat-input:focus { border-color: var(--accent); }
 
-    .rec-btn.recording {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.16);
-      color: #f87171;
-      animation: pulseDot 1s infinite;
-    }
-
-    .send-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+    .send-btn {
+      padding: 10px 14px;
+      border-radius: 20px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.14s ease, opacity 0.16s ease;
     }
 
-    .send-circle:active { transform: scale(0.94); }
-
-    /* Scrollable Panels (Story, Support, Profil) */
+    /* SCROLL PANELS (STORY / SUPPORT / PROFIL) */
     .scroll-body {
       flex: 1;
-      min-height: 0;
       overflow-y: auto;
-      padding: 14px 14px calc(20px + var(--safe-bottom));
+      padding: 12px 12px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
     .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
     }
 
     .card-title {
       font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      font-weight: 800;
+      margin: 0 0 8px;
     }
 
-    .story-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-hairline);
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .story-item:hover {
-      background: var(--bg-elevated);
-      border-color: var(--border-soft);
-    }
-
-    .story-ring {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      padding: 2px;
-      border: 2px solid var(--text-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .story-ring.seen {
-      border-color: var(--text-dim);
-    }
-
-    .story-ring-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: var(--bg-elevated);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      overflow: hidden;
-    }
-
-    .story-ring-inner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Story Viewer Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-      animation: viewEnter 0.18s ease;
-    }
-
-    .story-modal {
-      width: 100%;
-      max-width: 400px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow-elev);
-    }
-
-    .story-canvas {
-      min-height: 210px;
-      border-radius: 14px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-hairline);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 10px;
-      margin: 12px 0;
+    .story-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      animation: fadeSlide 0.2s ease;
     }
 
     .react-row {
       display: flex;
       align-items: center;
       gap: 6px;
+      margin-top: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
     }
 
-    .react-chip {
-      padding: 5px 10px;
+    .react-btn {
+      padding: 4px 9px;
       border-radius: 999px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.15s ease;
     }
 
-    .react-chip:hover {
-      background: var(--bg-elevated);
-      transform: scale(1.06);
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-2);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    /* Friend Result Row */
-    .friend-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 10px;
-      border-radius: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-hairline);
-    }
-
-    .room-code-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-soft);
-    }
-
-    /* 4-Tab Bottom Navigation */
+    /* 4 BOTTOM TABS */
     .bottom-tabs {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 6px calc(8px + var(--safe-bottom));
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-hairline);
+      gap: 4px;
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
     }
 
     .tab-btn {
-      background: none;
       border: none;
-      padding: 6px 4px;
+      background: transparent;
+      color: var(--ink-dim);
+      padding: 7px 4px;
       border-radius: 11px;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 3px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: color 0.16s ease, background 0.16s ease;
+      transition: background 0.16s ease, color 0.16s ease;
     }
 
     .tab-btn.active {
-      color: var(--text-primary);
-      background: var(--bg-elevated);
-      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: calc(14px + var(--safe-top));
       left: 50%;
-      transform: translateX(-50%) translateY(-14px);
-      z-index: 120;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 100;
       padding: 8px 14px;
       border-radius: 999px;
       background: var(--accent);
       color: var(--accent-ink);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      white-space: nowrap;
-      box-shadow: var(--shadow-elev);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
   <!-- AUTHENTICATION SCREEN -->
-  <section id="auth-screen" class="auth-screen active">
-    <div class="auth-card">
-      <div class="brand-row">
-        <div class="brand-mark">
-          <div class="logo-box" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-              <rect x="9" y="7" width="6" height="5" rx="1"></rect>
-            </svg>
+  <section id="screen-auth" class="screen active">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="brand-row">
+          <div class="brand-left">
+            <div class="logo-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:15px; font-weight:800; letter-spacing:-0.01em;">PulseRoom</div>
+              <div style="font-size:11px; color:var(--ink-muted);">End-to-End Encrypted Chat</div>
+            </div>
           </div>
-          <div>
-            <div style="font-size:15px; font-weight:800; letter-spacing:-0.01em;">KryptChat</div>
-            <div style="font-size:11px; color:var(--text-muted);">AES-GCM Encrypted Room</div>
-          </div>
+
+          <button type="button" id="theme-auth-btn" class="icon-btn" title="Ganti Tema">◐</button>
         </div>
-        <button type="button" class="icon-btn theme-toggle" title="Ganti Tema" aria-label="Ganti Tema">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+
+        <button type="button" id="btn-google" class="btn-google">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
           </svg>
+          <span>Lanjutkan dengan Google</span>
         </button>
+
+        <div class="divider">atau email</div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-mode="signin">Sign In</button>
+          <button type="button" class="auth-tab" data-mode="signup">Daftar</button>
+        </div>
+
+        <form id="email-auth-form">
+          <input id="auth-email" type="email" class="field" placeholder="Email" autocomplete="email" required />
+          <input id="auth-password" type="password" class="field" placeholder="Password (min. 6 karakter)" autocomplete="current-password" required />
+          <button type="submit" id="btn-email-submit" class="btn-primary solid">Sign In</button>
+        </form>
+
+        <div id="auth-notice" class="auth-notice"></div>
       </div>
-
-      <button type="button" id="btn-google" class="btn-google">
-        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
-        </svg>
-        <span>Masuk dengan Google</span>
-      </button>
-
-      <div class="divider">atau</div>
-
-      <div class="auth-tabs" role="tablist">
-        <button type="button" id="tab-signin" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
-        <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false">Daftar</button>
-      </div>
-
-      <!-- SIGN IN FORM -->
-      <form id="form-signin">
-        <div class="field-group">
-          <label class="field-label" for="signin-email">Email</label>
-          <input id="signin-email" type="email" class="field-input" placeholder="nama@email.com" autocomplete="email" required />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="signin-password">Password</label>
-          <input id="signin-password" type="password" class="field-input" placeholder="••••••••" autocomplete="current-password" required />
-        </div>
-        <button type="submit" id="btn-signin-submit" class="btn-primary">Sign In</button>
-      </form>
-
-      <!-- SIGN UP FORM -->
-      <form id="form-signup" style="display:none;">
-        <div class="field-group">
-          <label class="field-label" for="signup-name">Nama Lengkap</label>
-          <input id="signup-name" type="text" class="field-input" maxlength="32" placeholder="Nama kamu" required />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="signup-username">Username (@handle)</label>
-          <input id="signup-username" type="text" class="field-input mono" maxlength="24" placeholder="@username" required />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="signup-email">Email</label>
-          <input id="signup-email" type="email" class="field-input" placeholder="nama@email.com" autocomplete="email" required />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="signup-password">Password</label>
-          <input id="signup-password" type="password" class="field-input" minlength="6" placeholder="Minimal 6 karakter" autocomplete="new-password" required />
-        </div>
-        <button type="submit" id="btn-signup-submit" class="btn-primary">Daftar Akun</button>
-      </form>
-
-      <div id="auth-notice" class="notice"></div>
     </div>
   </section>
 
-  <!-- MAIN APPLICATION SHELL (4 TABS: CHAT, STORY, SUPPORT, PROFIL) -->
-  <div id="app-shell" class="app-shell">
-    <header class="top-header">
-      <div class="header-left">
-        <div id="top-avatar" class="avatar">U</div>
-        <div style="min-width:0;">
-          <div id="top-title" class="header-title">Ruang Obrolan</div>
-          <div class="header-sub">
-            <span id="top-handle" class="mono">@user</span>
-            <span>•</span>
-            <span class="e2ee-tag" title="Pesan dienkripsi AES-GCM di perangkat">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              <span>E2EE</span>
-            </span>
+  <!-- MAIN APPLICATION SCREEN -->
+  <section id="screen-app" class="screen">
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-user">
+          <div id="top-avatar" class="avatar">P</div>
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="top-name" style="font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pengguna</span>
+              <span class="e2ee-pill">E2EE</span>
+            </div>
+            <div id="top-handle" class="mono" style="font-size:11px; color:var(--ink-muted);">@user</div>
           </div>
         </div>
-      </div>
 
-      <button type="button" class="icon-btn theme-toggle" title="Ganti Tema" aria-label="Ganti Tema">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-      </button>
-    </header>
+        <button type="button" id="theme-app-btn" class="icon-btn" title="Ganti Tema">◐</button>
+      </header>
 
-    <main class="main-area">
-      <!-- TAB 1: CHAT (6-digit room code intentionally hidden in chat header/view) -->
-      <section id="panel-chat" class="tab-panel active">
-        <div id="conv-strip" class="conv-strip"></div>
+      <div class="content-area">
+        <!-- TAB 1: CHAT (Room code intentionally hidden here) -->
+        <div id="pane-chat" class="tab-pane active">
+          <div class="chat-subbar">
+            <div id="friend-pills" class="friend-pills">
+              <button type="button" class="f-chip active" data-target="room">Room Chat</button>
+            </div>
+            <span id="chat-peer-label" style="font-size:11px; font-weight:700; color:var(--ink-muted); white-space:nowrap;">Ruang Terenkripsi</span>
+          </div>
 
-        <div id="chat-thread" class="chat-thread"></div>
+          <div id="thread" class="thread"></div>
 
-        <div id="draft-strip" class="draft-strip">
-          <span id="draft-label" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Lampiran siap dikirim</span>
-          <button type="button" id="btn-clear-draft" class="msg-del" style="font-size:11px;">Batal</button>
+          <form id="chat-form" class="composer">
+            <input id="file-picker" type="file" hidden />
+            <button type="button" id="btn-attach" class="icon-btn" title="Kirim Gambar / File">＋</button>
+            <button type="button" id="btn-voice" class="icon-btn" title="Rekam Voice Note">🎙</button>
+            <input id="chat-text" type="text" class="chat-input" placeholder="Ketik pesan..." autocomplete="off" />
+            <button type="submit" class="send-btn">Kirim</button>
+          </form>
         </div>
 
-        <form id="chat-form" class="composer">
-          <input id="file-input" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.zip,.csv" style="display:none;" />
-          <button type="button" id="btn-attach" class="icon-btn" title="Kirim Gambar / File" aria-label="Kirim Gambar / File">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-            </svg>
-          </button>
-
-          <button type="button" id="btn-voice" class="icon-btn rec-btn" title="Rekam Voice Note" aria-label="Rekam Voice Note">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-              <line x1="12" y1="19" x2="12" y2="23"></line>
-              <line x1="8" y1="23" x2="16" y2="23"></line>
-            </svg>
-          </button>
-
-          <input id="msg-input" type="text" class="composer-input" placeholder="Ketik pesan terenkripsi..." autocomplete="off" />
-
-          <button type="submit" class="send-circle" title="Kirim Pesan" aria-label="Kirim Pesan">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-          </button>
-        </form>
-      </section>
-
-      <!-- TAB 2: STORY -->
-      <section id="panel-story" class="tab-panel">
-        <div class="scroll-body">
-          <div class="card">
-            <div class="card-title">Buat Story Baru</div>
-            <form id="story-form">
-              <div class="field-group">
-                <textarea id="story-text" rows="2" class="field-input" maxlength="240" placeholder="Tulis pembaruan story kamu..." required></textarea>
-              </div>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <select id="story-visibility" class="field-input" style="width:auto; margin-bottom:0;">
-                  <option value="public">Publik</option>
-                  <option value="private">Teman</option>
-                </select>
-                <button type="submit" class="btn-primary" style="flex:1;">Publikasikan</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">
-              <span>Daftar Story</span>
-              <span id="story-count" class="mono" style="font-size:11px; color:var(--text-muted);">0</span>
+        <!-- TAB 2: STORY -->
+        <div id="pane-story" class="tab-pane">
+          <div class="scroll-body">
+            <div class="card">
+              <div class="card-title">Buat Story</div>
+              <form id="story-form">
+                <input id="story-input" type="text" class="field" maxlength="180" placeholder="Bagikan kabar atau status..." required />
+                <button type="submit" class="btn-primary solid">Posting Story</button>
+              </form>
             </div>
-            <div id="story-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+            <div id="story-list" style="display:flex; flex-direction:column; gap:10px;"></div>
           </div>
         </div>
-      </section>
 
-      <!-- TAB 3: SUPPORT -->
-      <section id="panel-support" class="tab-panel">
-        <div class="scroll-body">
-          <div class="card">
-            <div class="card-title">Bantuan &amp; Kontak Telegram</div>
-            <p style="margin:0 0 12px; font-size:12.5px; line-height:1.5; color:var(--text-muted);">
-              Butuh bantuan teknis atau kendala akun? Hubungi dukungan resmi melalui Telegram.
-            </p>
-            <div class="room-code-box">
-              <div>
-                <div style="font-size:11px; color:var(--text-muted);">Telegram Support</div>
-                <div class="mono" style="font-size:14px; font-weight:700;">@shafiq21n</div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" id="btn-copy-tg" class="btn-secondary">Salin</button>
-                <a href="https://t.me/shafiq21n" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none;">Buka Telegram</a>
-              </div>
+        <!-- TAB 3: SUPPORT -->
+        <div id="pane-support" class="tab-pane">
+          <div class="scroll-body">
+            <div class="card">
+              <div class="card-title">Bantuan &amp; Support</div>
+              <p style="margin:0 0 10px; font-size:12.5px; line-height:1.5; color:var(--ink-muted);">
+                Butuh bantuan langsung atau kendala akun? Hubungi Telegram resmi:
+              </p>
+              <a
+                href="https://t.me/shafiq21n"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary solid"
+                style="display:block; text-align:center; text-decoration:none;"
+              >
+                Telegram @shafiq21n
+              </a>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Saran &amp; Kritik</div>
-            <form id="feedback-form">
-              <div class="field-group">
-                <label class="field-label" for="feedback-category">Kategori</label>
-                <select id="feedback-category" class="field-input">
-                  <option value="Saran">Saran</option>
-                  <option value="Kritik">Kritik</option>
-                  <option value="Laporan Bug">Laporan Bug</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="feedback-text">Pesan Masukan</label>
-                <textarea id="feedback-text" rows="3" class="field-input" maxlength="600" placeholder="Tulis saran atau kritik kamu..." required></textarea>
-              </div>
-              <button type="submit" class="btn-primary">Kirim Masukan</button>
-            </form>
           </div>
         </div>
-      </section>
 
-      <!-- TAB 4: PROFIL (6-digit room code, profile edit, add friend by @username, save changes, logout) -->
-      <section id="panel-profile" class="tab-panel">
-        <div class="scroll-body">
-          <!-- 6-Digit Room Code Management -->
-          <div class="card">
-            <div class="card-title">Kode Room (6 Digit)</div>
-            <div class="room-code-box" style="margin-bottom:10px;">
-              <div>
-                <div style="font-size:11px; color:var(--text-muted);">Room Aktif Kamu</div>
-                <div id="profile-room-code" class="mono" style="font-size:18px; font-weight:700; letter-spacing:0.16em;">000000</div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" id="btn-copy-room" class="btn-secondary">Salin</button>
-                <button type="button" id="btn-gen-room" class="btn-secondary">Acak</button>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <input id="profile-room-input" type="text" inputmode="numeric" maxlength="6" class="field-input mono" style="margin-bottom:0; letter-spacing:0.14em;" placeholder="Masukkan 6 digit" />
-              <button type="button" id="btn-apply-room" class="btn-secondary" style="white-space:nowrap;">Ganti Room</button>
-            </div>
-          </div>
-
-          <!-- Profile Info & Save Changes -->
-          <div class="card">
-            <div class="card-title">Pengaturan Profil</div>
-            <form id="profile-form">
-              <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-                <div id="profile-preview-avatar" class="avatar" style="width:52px; height:52px; font-size:17px;">U</div>
-                <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
-                  <input id="avatar-file-input" type="file" accept="image/*" style="display:none;" />
-                  <button type="button" id="btn-pick-avatar" class="btn-secondary">Unggah Foto Profil</button>
+        <!-- TAB 4: PROFIL (Room code shown here + Edit Profile + Add Friend + Logout) -->
+        <div id="pane-profile" class="tab-pane">
+          <div class="scroll-body">
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div>
+                  <div style="font-size:11px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em;">Kode Room (6 Digit)</div>
+                  <div id="profile-room-code" class="mono" style="font-size:20px; font-weight:800; letter-spacing:0.18em; margin-top:2px;">000000</div>
                 </div>
+                <button type="button" id="btn-new-room" class="mini-btn">Acak Room</button>
               </div>
-
-              <div class="field-group">
-                <label class="field-label" for="prof-avatar-url">URL Foto Profil</label>
-                <input id="prof-avatar-url" type="url" class="field-input" placeholder="https://..." />
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <input id="join-room-input" type="text" inputmode="numeric" maxlength="6" class="field mono" style="margin-bottom:0;" placeholder="Masukkan 6 digit room" />
+                <button type="button" id="btn-apply-room" class="mini-btn">Masuk</button>
               </div>
+            </div>
 
-              <div class="field-group">
-                <label class="field-label" for="prof-name">Nama Tampilan</label>
-                <input id="prof-name" type="text" class="field-input" maxlength="32" required />
-              </div>
+            <div class="card">
+              <div class="card-title">Edit Profil</div>
+              <form id="profile-form">
+                <label style="display:block; font-size:11px; color:var(--ink-muted); margin-bottom:4px;">Nama</label>
+                <input id="prof-name" type="text" class="field" maxlength="32" required />
 
-              <div class="field-group">
-                <label class="field-label" for="prof-username">Username (@handle)</label>
-                <input id="prof-username" type="text" class="field-input mono" maxlength="24" required />
-              </div>
+                <label style="display:block; font-size:11px; color:var(--ink-muted); margin-bottom:4px;">Foto Profil (URL atau Upload Gambar)</label>
+                <input id="prof-avatar-url" type="url" class="field" placeholder="https://..." />
+                <input id="prof-avatar-file" type="file" accept="image/*" class="field" style="padding:8px;" />
 
-              <button type="submit" id="btn-save-profile" class="btn-primary">Save Changes</button>
-            </form>
+                <div style="display:flex; gap:8px;">
+                  <button type="submit" class="btn-primary solid" style="flex:1;">Save Changes</button>
+                  <button type="button" id="btn-logout" class="btn-primary" style="flex:0 0 auto; width:auto; padding:11px 16px;">Logout</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Add Friend (@username)</div>
+              <form id="add-friend-form" style="display:flex; gap:8px;">
+                <input id="friend-username-input" type="text" class="field mono" style="margin-bottom:0;" placeholder="@username" required />
+                <button type="submit" class="mini-btn">Add</button>
+              </form>
+              <div id="friends-container" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
           </div>
-
-          <!-- Add Friend by @username -->
-          <div class="card">
-            <div class="card-title">Add Friend (@username)</div>
-            <form id="friend-search-form" style="display:flex; gap:8px; margin-bottom:10px;">
-              <input id="friend-search-input" type="text" class="field-input mono" style="margin-bottom:0;" placeholder="Cari @username..." required />
-              <button type="submit" class="btn-secondary" style="white-space:nowrap;">Cari &amp; Add</button>
-            </form>
-            <div id="friends-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-
-          <!-- Logout -->
-          <div class="card" style="padding:12px 14px;">
-            <button type="button" id="btn-logout" class="btn-danger" style="width:100%; padding:11px;">Logout</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- 4 BOTTOM TABS IN EXACT ORDER: 1. Chat, 2. Story, 3. Support, 4. Profil -->
-    <nav class="bottom-tabs" aria-label="Navigasi Utama">
-      <button type="button" class="tab-btn active" data-tab="panel-chat">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <span>Chat</span>
-      </button>
-
-      <button type="button" class="tab-btn" data-tab="panel-story">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9" stroke-dasharray="4 3"></circle>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-        <span>Story</span>
-      </button>
-
-      <button type="button" class="tab-btn" data-tab="panel-support">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>
-        <span>Support</span>
-      </button>
-
-      <button type="button" class="tab-btn" data-tab="panel-profile">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>Profil</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- STORY VIEWER MODAL -->
-  <div id="story-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="story-modal-author">
-    <div class="story-modal">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <div>
-          <div id="story-modal-author" style="font-size:14px; font-weight:700;">Pengguna</div>
-          <div id="story-modal-meta" class="mono" style="font-size:11px; color:var(--text-muted);">@handle</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" id="btn-delete-story" class="btn-danger" style="display:none; padding:6px 10px;">Hapus</button>
-          <button type="button" id="btn-close-story" class="icon-btn" aria-label="Tutup Story">✕</button>
         </div>
       </div>
 
-      <div class="story-canvas">
-        <div id="story-modal-content" style="font-size:15px; font-weight:600; line-height:1.5;"></div>
-        <div id="story-modal-reactions" style="font-size:12px; color:var(--text-muted);"></div>
-      </div>
-
-      <div class="react-row" id="story-react-buttons">
-        <button type="button" class="react-chip" data-emoji="👍">👍</button>
-        <button type="button" class="react-chip" data-emoji="❤️">❤️</button>
-        <button type="button" class="react-chip" data-emoji="😂">😂</button>
-        <button type="button" class="react-chip" data-emoji="🔥">🔥</button>
-        <button type="button" class="react-chip" data-emoji="😮">😮</button>
-      </div>
-
-      <form id="story-reply-form" style="display:flex; gap:8px;">
-        <input id="story-reply-input" type="text" class="composer-input" placeholder="Balas story ini..." required />
-        <button type="submit" class="send-circle" title="Kirim Balasan">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
+      <!-- 4 TABS: 1. Chat, 2. Story, 3. Support, 4. Profil -->
+      <nav class="bottom-tabs" aria-label="Navigasi Utama">
+        <button type="button" class="tab-btn active" data-pane="pane-chat">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Chat</span>
         </button>
-      </form>
+        <button type="button" class="tab-btn" data-pane="pane-story">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span>Story</span>
+        </button>
+        <button type="button" class="tab-btn" data-pane="pane-support">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 18v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+          <span>Support</span>
+        </button>
+        <button type="button" class="tab-btn" data-pane="pane-profile">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Profil</span>
+        </button>
+      </nav>
     </div>
-  </div>
+  </section>
 
   <script>
     // =========================================================================
-    // SUPABASE CREDENTIALS (PLACE DIRECTLY HERE — NO UI CONFIG MODAL)
+    // KONFIGURASI SUPABASE KAMU (ISIKAN URL & ANON KEY)
     // =========================================================================
     const SUPABASE_URL = "https://irpjxnrhmgkpdvmowwhd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_GQlEAMh-nZClirnVPQyzJA_5wwugTBL";
     // =========================================================================
 
-    const STORAGE_KEYS = {
-      theme: "kryptchat_theme_v1",
-      profile: "kryptchat_profile_v1",
-      room: "kryptchat_room6_v1",
-      friends: "kryptchat_friends_v1",
-      stories: "kryptchat_stories_v1",
-      messages: "kryptchat_messages_v1"
-    };
+    const THEME_KEY = "pulseroom_theme_v1";
+    const ROOM_KEY = "pulseroom_room6_v1";
+    const PROFILE_KEY = "pulseroom_profile_v1";
+    const FRIENDS_KEY = "pulseroom_friends_v1";
+    const STORIES_KEY = "pulseroom_stories_v1";
+    const MESSAGES_KEY = "pulseroom_messages_v1";
+    const LOCAL_AUTH_KEY = "pulseroom_local_session_v1";
 
     const hasSupabase =
       SUPABASE_URL.startsWith("https://") &&
@@ -1310,1171 +817,695 @@
           auth: {
             persistSession: true,
             autoRefreshToken: true,
-            detectSessionInUrl: true
+            detectSessionInUrl: true,
+            flowType: "pkce"
           }
         })
       : null;
 
-    // App State
-    let authUser = null;
-    let isEnteringApp = false;
-    let activeConvId = "room"; // "room" or dm thread id
-    let activeConvTitle = "Ruang Obrolan";
-    let activeStory = null;
-
-    let profile = loadJson(STORAGE_KEYS.profile, {
-      id: "usr_" + randomId(8),
-      name: "Pengguna",
-      handle: "@pengguna",
-      avatarUrl: ""
-    });
-
-    let roomCode6 = ensureSixDigit(loadJson(STORAGE_KEYS.room, ""));
-    let friends = loadJson(STORAGE_KEYS.friends, []);
-    let stories = loadJson(STORAGE_KEYS.stories, []);
-    let messagesByConv = loadJson(STORAGE_KEYS.messages, { room: [] });
-
-    // Attachment & Voice Note Draft State
-    let draftAttachment = null; // { kind: 'image'|'file'|'voice', name, mime, dataUrl }
+    let authMode = "signin";
+    let currentUser = null;
+    let activeTarget = "room"; // "room" or "@username"
+    let roomCode = loadRoomCode();
+    let profile = loadProfile();
+    let friends = loadJson(FRIENDS_KEY, []);
+    let stories = loadJson(STORIES_KEY, []);
+    let messagesStore = loadJson(MESSAGES_KEY, {});
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
-    let rtSubscription = null;
+    let rtChannel = null;
+    let appEntered = false;
 
     function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
+        const v = JSON.parse(localStorage.getItem(key) || "null");
+        return v ?? fallback;
       } catch (_) {
         return fallback;
       }
     }
 
-    function saveJson(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (_) {}
-    }
-
-    function randomId(len = 8) {
-      return Math.random().toString(36).slice(2, 2 + len);
-    }
-
-    function ensureSixDigit(raw) {
-      const digits = String(raw || "").replace(/\D/g, "").slice(0, 6);
-      if (digits.length === 6) return digits;
+    function gen6Digits() {
       const arr = new Uint32Array(1);
       crypto.getRandomValues(arr);
       return String(arr[0] % 1000000).padStart(6, "0");
     }
 
-    function normalizeHandle(raw) {
-      const cleaned = String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-      return cleaned ? "@" + cleaned : "@user";
+    function loadRoomCode() {
+      const saved = (localStorage.getItem(ROOM_KEY) || "").replace(/\D/g, "").slice(0, 6);
+      if (saved.length === 6) return saved;
+      const fresh = gen6Digits();
+      localStorage.setItem(ROOM_KEY, fresh);
+      return fresh;
     }
 
-    function dmKeyFor(h1, h2) {
-      const pair = [normalizeHandle(h1), normalizeHandle(h2)]
-        .map((s) => s.replace(/^@/, ""))
-        .sort();
-      return "dm_" + pair.join("__");
+    function loadProfile() {
+      return loadJson(PROFILE_KEY, {
+        name: "Pengguna",
+        handle: "@pengguna",
+        avatarUrl: ""
+      });
     }
 
-    function esc(str) {
-      return String(str || "")
+    function normalizeHandle(h) {
+      const clean = String(h || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      return clean ? "@" + clean : "@pengguna";
+    }
+
+    function esc(s) {
+      return String(s || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function formatClock(iso) {
-      try {
-        return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function showToast(text) {
+    function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = text;
+      el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function showAuthNotice(text) {
+    function showAuthNotice(msg) {
       const el = document.getElementById("auth-notice");
-      el.textContent = text;
+      el.textContent = msg;
       el.style.display = "block";
     }
 
-    function clearAuthNotice() {
-      const el = document.getElementById("auth-notice");
-      el.textContent = "";
-      el.style.display = "none";
+    function applyTheme(mode) {
+      const t = mode === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(THEME_KEY, t);
     }
 
-    // =========================================================================
-    // WEB CRYPTO API (AES-GCM 256-BIT END-TO-END ENCRYPTION PER CONVERSATION)
-    // =========================================================================
-    async function deriveRoomAesKey(channelKey) {
+    function switchScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => {
+        s.classList.toggle("active", s.id === id);
+      });
+    }
+
+    function cleanUrlAuthParams() {
+      if (window.location.hash && window.location.hash.includes("access_token")) {
+        history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      }
+      const u = new URL(window.location.href);
+      if (u.searchParams.has("code")) {
+        u.searchParams.delete("code");
+        history.replaceState({}, document.title, u.pathname + u.search);
+      }
+    }
+
+    // AES-GCM End-to-End Encryption per room/thread
+    async function deriveAesKey(channelId) {
       const enc = new TextEncoder();
-      const material = await crypto.subtle.importKey(
+      const base = await crypto.subtle.importKey(
         "raw",
-        enc.encode(`kryptchat::e2ee::${channelKey}`),
-        "PBKDF2",
+        enc.encode("pulseroom-e2ee-v1:" + channelId),
+        { name: "PBKDF2" },
         false,
         ["deriveKey"]
       );
       return crypto.subtle.deriveKey(
         {
           name: "PBKDF2",
-          salt: enc.encode("kryptchat-aes-gcm-salt-v1"),
-          iterations: 100000,
+          salt: enc.encode("pulseroom-salt:" + channelId),
+          iterations: 50000,
           hash: "SHA-256"
         },
-        material,
+        base,
         { name: "AES-GCM", length: 256 },
         false,
         ["encrypt", "decrypt"]
       );
     }
 
-    function bytesToBase64(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      return btoa(bin);
-    }
-
-    function base64ToBytes(b64) {
-      const bin = atob(b64);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) {
-        out[i] = bin.charCodeAt(i);
-      }
-      return out;
-    }
-
-    async function encryptPayload(channelKey, plainObj) {
-      const key = await deriveRoomAesKey(channelKey);
+    async function encryptPayload(channelId, obj) {
+      const key = await deriveAesKey(channelId);
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(JSON.stringify(plainObj));
-      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-      return {
-        v: 1,
-        iv: bytesToBase64(iv),
-        ct: bytesToBase64(new Uint8Array(cipherBuf))
-      };
+      const raw = new TextEncoder().encode(JSON.stringify(obj));
+      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, raw);
+      const buf = new Uint8Array(iv.byteLength + cipher.byteLength);
+      buf.set(iv, 0);
+      buf.set(new Uint8Array(cipher), iv.byteLength);
+      let bin = "";
+      for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+      return "E2EE:" + btoa(bin);
     }
 
-    async function decryptPayload(channelKey, cipherObj) {
-      if (!cipherObj || !cipherObj.iv || !cipherObj.ct) return null;
+    async function decryptPayload(channelId, cipherText) {
+      if (!cipherText || !String(cipherText).startsWith("E2EE:")) {
+        return { text: String(cipherText || ""), attachment: null };
+      }
       try {
-        const key = await deriveRoomAesKey(channelKey);
-        const iv = base64ToBytes(cipherObj.iv);
-        const ct = base64ToBytes(cipherObj.ct);
-        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
-        return JSON.parse(new TextDecoder().decode(plainBuf));
+        const bin = atob(String(cipherText).slice(5));
+        const buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        const iv = buf.slice(0, 12);
+        const data = buf.slice(12);
+        const key = await deriveAesKey(channelId);
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        return JSON.parse(new TextDecoder().decode(plain));
       } catch (_) {
-        return null;
+        return { text: "[Pesan terenkripsi]", attachment: null };
       }
     }
 
-    function getChannelKeyForConv(convId) {
-      if (convId === "room") return `room_${roomCode6}`;
-      return convId;
+    function currentChannelKey() {
+      if (activeTarget === "room") return "room_" + roomCode;
+      const pair = [normalizeHandle(profile.handle), normalizeHandle(activeTarget)].sort().join("__");
+      return "dm_" + pair;
     }
 
-    // =========================================================================
-    // THEME & AVATAR HELPERS
-    // =========================================================================
-    function applyTheme(mode) {
-      const next = mode === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      saveJson(STORAGE_KEYS.theme, next);
-    }
+    function syncProfileUI() {
+      document.getElementById("top-name").textContent = profile.name || "Pengguna";
+      document.getElementById("top-handle").textContent = normalizeHandle(profile.handle);
+      document.getElementById("profile-room-code").textContent = roomCode;
+      document.getElementById("prof-name").value = profile.name || "";
+      document.getElementById("prof-avatar-url").value = profile.avatarUrl || "";
 
-    function paintAvatar(el, name, avatarUrl) {
-      if (!el) return;
-      if (avatarUrl) {
-        el.innerHTML = `<img src="${esc(avatarUrl)}" alt="${esc(name)}" onerror="this.remove()" />`;
+      const av = document.getElementById("top-avatar");
+      if (profile.avatarUrl) {
+        av.innerHTML = `<img src="${esc(profile.avatarUrl)}" alt="${esc(profile.name)}" />`;
       } else {
-        const initial = String(name || "U").replace(/^@/, "").trim().charAt(0).toUpperCase() || "U";
-        el.textContent = initial;
+        av.textContent = (profile.name || "P").charAt(0).toUpperCase();
       }
     }
 
-    function syncChromeHeader() {
-      paintAvatar(document.getElementById("top-avatar"), profile.name, profile.avatarUrl);
-      document.getElementById("top-handle").textContent = profile.handle;
-      // Note: 6-digit room code is intentionally NOT displayed in the chat header/view
-      document.getElementById("top-title").textContent = activeConvTitle;
-    }
-
-    // =========================================================================
-    // SESSION & AUTH TRANSITION (NO STUCK LOGIN SCREEN)
-    // =========================================================================
-    function cleanUrlCallbackParams() {
-      if (window.location.hash && (window.location.hash.includes("access_token") || window.location.hash.includes("error"))) {
-        history.replaceState({}, document.title, window.location.pathname + window.location.search);
-      }
-      const url = new URL(window.location.href);
-      if (url.searchParams.has("code")) {
-        url.searchParams.delete("code");
-        history.replaceState({}, document.title, url.pathname + url.search);
-      }
-    }
-
-    async function enterMainApp(user) {
-      if (!user || isEnteringApp) return;
-      isEnteringApp = true;
-
-      try {
-        authUser = user;
-        cleanUrlCallbackParams();
-
-        const meta = user.user_metadata || {};
-        const fallbackName = meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "Pengguna");
-        const fallbackHandle = normalizeHandle(meta.username || (user.email ? user.email.split("@")[0] : "pengguna"));
-        const fallbackAvatar = meta.avatar_url || meta.picture || "";
-
-        if (!profile.name || profile.name === "Pengguna") profile.name = fallbackName;
-        if (!profile.handle || profile.handle === "@pengguna") profile.handle = fallbackHandle;
-        if (!profile.avatarUrl && fallbackAvatar) profile.avatarUrl = fallbackAvatar;
-        profile.id = user.id || profile.id;
-        saveJson(STORAGE_KEYS.profile, profile);
-
-        if (sb) {
-          await sb.from("user_roles").upsert({
-            user_handle: profile.handle,
-            display_name: profile.name,
-            custom_tag: "Member",
-            updated_at: new Date().toISOString()
-          }, { onConflict: "user_handle" }).catch(() => {});
-        }
-
-        document.getElementById("auth-screen").classList.remove("active");
-        document.getElementById("app-shell").classList.add("active");
-
-        syncChromeHeader();
-        renderConvStrip();
-        renderProfileTab();
-        renderFriendsList();
-        renderStoriesList();
-        await loadConversationMessages(activeConvId);
-        subscribeRealtime();
-      } finally {
-        isEnteringApp = false;
-      }
-    }
-
-    function showLoginScreen() {
-      authUser = null;
-      document.getElementById("app-shell").classList.remove("active");
-      document.getElementById("auth-screen").classList.add("active");
-    }
-
-    // Auth Event Listeners
-    document.querySelectorAll(".theme-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cur = document.documentElement.getAttribute("data-theme") || "dark";
-        applyTheme(cur === "dark" ? "light" : "dark");
-      });
-    });
-
-    document.getElementById("tab-signin").addEventListener("click", () => {
-      clearAuthNotice();
-      document.getElementById("tab-signin").classList.add("active");
-      document.getElementById("tab-signup").classList.remove("active");
-      document.getElementById("form-signin").style.display = "block";
-      document.getElementById("form-signup").style.display = "none";
-    });
-
-    document.getElementById("tab-signup").addEventListener("click", () => {
-      clearAuthNotice();
-      document.getElementById("tab-signup").classList.add("active");
-      document.getElementById("tab-signin").classList.remove("active");
-      document.getElementById("form-signup").style.display = "block";
-      document.getElementById("form-signin").style.display = "none";
-    });
-
-    document.getElementById("btn-google").addEventListener("click", async () => {
-      clearAuthNotice();
-      if (!sb) {
-        showAuthNotice("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian atas <script> terlebih dahulu.");
-        return;
-      }
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname }
-      });
-      if (error) showAuthNotice(error.message);
-    });
-
-    document.getElementById("form-signin").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearAuthNotice();
-      if (!sb) {
-        showAuthNotice("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian atas <script> terlebih dahulu.");
-        return;
-      }
-
-      const email = document.getElementById("signin-email").value.trim();
-      const password = document.getElementById("signin-password").value;
-      const btn = document.getElementById("btn-signin-submit");
-      btn.disabled = true;
-
-      try {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          showAuthNotice(error.message);
-          return;
-        }
-        if (data?.user) {
-          await enterMainApp(data.user);
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    document.getElementById("form-signup").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearAuthNotice();
-      if (!sb) {
-        showAuthNotice("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian atas <script> terlebih dahulu.");
-        return;
-      }
-
-      const name = document.getElementById("signup-name").value.trim();
-      const handle = normalizeHandle(document.getElementById("signup-username").value);
-      const email = document.getElementById("signup-email").value.trim();
-      const password = document.getElementById("signup-password").value;
-      const btn = document.getElementById("btn-signup-submit");
-      btn.disabled = true;
-
-      try {
-        profile.name = name;
-        profile.handle = handle;
-        saveJson(STORAGE_KEYS.profile, profile);
-
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: name, username: handle },
-            emailRedirectTo: window.location.origin + window.location.pathname
-          }
-        });
-
-        if (error) {
-          showAuthNotice(error.message);
-          return;
-        }
-
-        if (data?.session?.user) {
-          await enterMainApp(data.session.user);
-        } else {
-          showAuthNotice("Akun terdaftar. Silakan cek email untuk verifikasi atau Sign In.");
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // =========================================================================
-    // 4-TAB NAVIGATION
-    // =========================================================================
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetPanel = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === targetPanel));
-
-        if (targetPanel === "panel-chat") {
-          syncChromeHeader();
-          renderMessages();
-        } else if (targetPanel === "panel-story") {
-          document.getElementById("top-title").textContent = "Story";
-          renderStoriesList();
-        } else if (targetPanel === "panel-support") {
-          document.getElementById("top-title").textContent = "Support";
-        } else if (targetPanel === "panel-profile") {
-          document.getElementById("top-title").textContent = "Profil";
-          renderProfileTab();
-        }
-      });
-    });
-
-    // =========================================================================
-    // TAB 1: CHAT (ROOM & FRIEND DMs, VOICE NOTE, IMAGE, FILE, AES-GCM E2EE)
-    // =========================================================================
-    function renderConvStrip() {
-      const strip = document.getElementById("conv-strip");
-      strip.innerHTML = "";
+    function renderFriendPills() {
+      const wrap = document.getElementById("friend-pills");
+      wrap.innerHTML = "";
 
       const roomBtn = document.createElement("button");
       roomBtn.type = "button";
-      roomBtn.className = "conv-pill" + (activeConvId === "room" ? " active" : "");
-      roomBtn.textContent = "Ruang Obrolan";
-      roomBtn.onclick = () => selectConversation("room", "Ruang Obrolan");
-      strip.appendChild(roomBtn);
+      roomBtn.className = "f-chip" + (activeTarget === "room" ? " active" : "");
+      roomBtn.textContent = "Room Chat";
+      roomBtn.onclick = () => selectChatTarget("room");
+      wrap.appendChild(roomBtn);
 
       friends.forEach((f) => {
-        const cid = dmKeyFor(profile.handle, f.handle);
-        const label = f.name || f.handle;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "conv-pill" + (activeConvId === cid ? " active" : "");
-        btn.textContent = label;
-        btn.onclick = () => selectConversation(cid, label);
-        strip.appendChild(btn);
+        btn.className = "f-chip mono" + (activeTarget === f ? " active" : "");
+        btn.textContent = f;
+        btn.onclick = () => selectChatTarget(f);
+        wrap.appendChild(btn);
+      });
+
+      document.getElementById("chat-peer-label").textContent =
+        activeTarget === "room" ? "Room Aktif" : "DM " + activeTarget;
+    }
+
+    function renderFriendsListInProfile() {
+      const box = document.getElementById("friends-container");
+      box.innerHTML = "";
+      if (!friends.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--ink-muted);">Belum ada teman.</div>`;
+        return;
+      }
+      friends.forEach((h) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:10px; background:var(--bg-card-2);";
+        row.innerHTML = `<span class="mono" style="font-size:12px; font-weight:700;">${esc(h)}</span><button type="button" class="mini-btn">Chat</button>`;
+        row.querySelector("button").onclick = () => {
+          document.querySelector('[data-pane="pane-chat"]').click();
+          selectChatTarget(h);
+        };
+        box.appendChild(row);
       });
     }
 
-    async function selectConversation(convId, title) {
-      activeConvId = convId;
-      activeConvTitle = title || "Ruang Obrolan";
-      syncChromeHeader();
-      renderConvStrip();
-      await loadConversationMessages(convId);
+    async function selectChatTarget(target) {
+      activeTarget = target;
+      renderFriendPills();
+      await loadMessages();
+      subscribeRealtime();
     }
 
-    async function decodeStoredRow(row) {
-      const channelKey = getChannelKeyForConv(row.room || activeConvId);
-      if (row.cipher && row.cipher.ct && row.cipher.iv) {
-        const plain = await decryptPayload(channelKey, row.cipher);
-        if (plain) {
-          return {
-            id: row.id,
-            room: row.room,
-            sender_id: row.sender_id,
-            sender_name: row.sender_name,
-            sender_handle: row.sender_handle,
-            text: plain.text || "",
-            attachment: plain.attachment || null,
-            created_at: row.created_at
-          };
-        }
-      }
-      return {
-        id: row.id,
-        room: row.room,
-        sender_id: row.sender_id,
-        sender_name: row.sender_name,
-        sender_handle: row.sender_handle,
-        text: row.content || "",
-        attachment: row.attachment || null,
-        created_at: row.created_at
-      };
-    }
-
-    async function loadConversationMessages(convId) {
-      const dbRoom = getChannelKeyForConv(convId);
-      if (!Array.isArray(messagesByConv[convId])) {
-        messagesByConv[convId] = [];
-      }
+    async function loadMessages() {
+      const ch = currentChannelKey();
+      let list = messagesStore[ch] || [];
 
       if (sb) {
-        const { data, error } = await sb
+        const { data } = await sb
           .from("chat_messages")
           .select("*")
-          .eq("room", dbRoom)
+          .eq("room", ch)
           .order("created_at", { ascending: true })
           .limit(80);
 
-        if (!error && Array.isArray(data)) {
+        if (Array.isArray(data)) {
           const decoded = [];
           for (const row of data) {
-            decoded.push(await decodeStoredRow(row));
+            const dec = await decryptPayload(ch, row.content);
+            decoded.push({
+              id: row.id,
+              sender_handle: row.sender_handle,
+              sender_name: row.sender_name,
+              text: dec.text || "",
+              attachment: dec.attachment || row.attachment || null,
+              created_at: row.created_at
+            });
           }
-          messagesByConv[convId] = decoded;
-          saveJson(STORAGE_KEYS.messages, messagesByConv);
+          list = decoded;
+          messagesStore[ch] = list;
+          localStorage.setItem(MESSAGES_KEY, JSON.stringify(messagesStore));
         }
       }
 
-      renderMessages();
+      renderMessages(list);
     }
 
-    function renderMessages() {
-      const thread = document.getElementById("chat-thread");
-      const list = messagesByConv[activeConvId] || [];
+    function renderMessages(list) {
+      const thread = document.getElementById("thread");
       thread.innerHTML = "";
+      const myHandle = normalizeHandle(profile.handle);
 
       if (!list.length) {
-        thread.innerHTML = `<div style="margin:auto; font-size:12px; color:var(--text-dim); text-align:center;">Belum ada pesan terenkripsi di obrolan ini.</div>`;
+        thread.innerHTML = `<div style="margin:auto; font-size:12px; color:var(--ink-muted);">Belum ada pesan terenkripsi.</div>`;
         return;
       }
 
       list.forEach((m) => {
-        const isSelf = m.sender_id === profile.id || normalizeHandle(m.sender_handle) === normalizeHandle(profile.handle);
-        const wrap = document.createElement("div");
-        wrap.className = "bubble-wrap " + (isSelf ? "self" : "other");
+        const isSelf = normalizeHandle(m.sender_handle) === myHandle;
+        const div = document.createElement("div");
+        div.className = "bubble " + (isSelf ? "self" : "other");
 
         let mediaHtml = "";
-        if (m.attachment && m.attachment.dataUrl) {
-          if (m.attachment.kind === "image") {
-            mediaHtml = `<img src="${esc(m.attachment.dataUrl)}" alt="${esc(m.attachment.name || "gambar")}" class="media-img" />`;
-          } else if (m.attachment.kind === "voice") {
-            mediaHtml = `
-              <div class="vn-player">
-                <audio controls preload="metadata" src="${esc(m.attachment.dataUrl)}"></audio>
-              </div>
-            `;
-          } else {
-            mediaHtml = `
-              <a href="${esc(m.attachment.dataUrl)}" download="${esc(m.attachment.name || "file")}" class="file-card">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                  <polyline points="13 2 13 9 20 9"></polyline>
-                </svg>
-                <span>${esc(m.attachment.name || "Lampiran File")}</span>
-              </a>
-            `;
-          }
+        if (m.attachment?.type === "image" && m.attachment?.dataUrl) {
+          mediaHtml = `<img class="chat-img" src="${m.attachment.dataUrl}" alt="${esc(m.attachment.name || "gambar")}" />`;
+        } else if (m.attachment?.type === "audio" && m.attachment?.dataUrl) {
+          mediaHtml = `<audio controls src="${m.attachment.dataUrl}" style="max-width:210px; height:32px; margin-top:4px;"></audio>`;
+        } else if (m.attachment?.type === "file" && m.attachment?.dataUrl) {
+          mediaHtml = `<a class="file-box" href="${m.attachment.dataUrl}" download="${esc(m.attachment.name || "file")}">📎 ${esc(m.attachment.name || "File")}</a>`;
         }
 
-        wrap.innerHTML = `
-          ${!isSelf ? `<div class="sender-label">${esc(m.sender_name || m.sender_handle)}</div>` : ""}
-          <div class="bubble">
-            ${m.text ? `<div>${esc(m.text)}</div>` : ""}
-            ${mediaHtml}
-          </div>
-          <div class="bubble-meta">
-            <span class="mono">${esc(formatClock(m.created_at))}</span>
-            ${isSelf && m.id ? `<button type="button" class="msg-del" data-id="${esc(m.id)}">Hapus</button>` : ""}
-          </div>
+        const timeStr = new Date(m.created_at || Date.now()).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        div.innerHTML = `
+          ${!isSelf ? `<div style="font-size:11px; font-weight:800; margin-bottom:2px;">${esc(m.sender_name || m.sender_handle)}</div>` : ""}
+          ${m.text ? `<div style="font-size:13.5px; line-height:1.4;">${esc(m.text)}</div>` : ""}
+          ${mediaHtml}
+          <div class="bubble-meta"><span class="mono">${esc(timeStr)}</span><span>🔒</span></div>
         `;
-
-        const delBtn = wrap.querySelector(".msg-del");
-        if (delBtn) {
-          delBtn.onclick = () => removeMessage(delBtn.dataset.id);
-        }
-
-        thread.appendChild(wrap);
+        thread.appendChild(div);
       });
 
       thread.scrollTop = thread.scrollHeight;
     }
 
-    async function removeMessage(id) {
+    async function sendChatMessage(text, attachment = null) {
+      if (!text && !attachment) return;
+      const ch = currentChannelKey();
+      const myHandle = normalizeHandle(profile.handle);
+      const cipherText = await encryptPayload(ch, { text, attachment });
+
+      const plainItem = {
+        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        sender_handle: myHandle,
+        sender_name: profile.name || myHandle,
+        text,
+        attachment,
+        created_at: new Date().toISOString()
+      };
+
+      if (!messagesStore[ch]) messagesStore[ch] = [];
+      messagesStore[ch].push(plainItem);
+      localStorage.setItem(MESSAGES_KEY, JSON.stringify(messagesStore));
+      renderMessages(messagesStore[ch]);
+
       if (sb) {
-        await sb.from("chat_messages").delete().eq("id", id).catch(() => {});
-      }
-      messagesByConv[activeConvId] = (messagesByConv[activeConvId] || []).filter((m) => String(m.id) !== String(id));
-      saveJson(STORAGE_KEYS.messages, messagesByConv);
-      renderMessages();
-      showToast("Pesan dihapus");
-    }
-
-    function setDraft(draft) {
-      draftAttachment = draft;
-      const strip = document.getElementById("draft-strip");
-      const label = document.getElementById("draft-label");
-      if (draft) {
-        label.textContent = draft.kind === "voice" ? "Voice note siap dikirim" : `Lampiran: ${draft.name}`;
-        strip.classList.add("active");
-      } else {
-        label.textContent = "";
-        strip.classList.remove("active");
-      }
-    }
-
-    document.getElementById("btn-clear-draft").addEventListener("click", () => {
-      setDraft(null);
-      document.getElementById("file-input").value = "";
-    });
-
-    document.getElementById("btn-attach").addEventListener("click", () => {
-      document.getElementById("file-input").click();
-    });
-
-    document.getElementById("file-input").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 2.5 * 1024 * 1024) {
-        showToast("Ukuran file maksimal 2.5 MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const kind = file.type.startsWith("image/") ? "image" : "file";
-        setDraft({
-          kind,
-          name: file.name,
-          mime: file.type || "application/octet-stream",
-          dataUrl: reader.result
+        await sb.from("chat_messages").insert({
+          room: ch,
+          sender_id: currentUser?.id || null,
+          sender_name: plainItem.sender_name,
+          sender_handle: myHandle,
+          content: cipherText,
+          created_at: plainItem.created_at
         });
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Voice Note Recording via MediaRecorder
-    document.getElementById("btn-voice").addEventListener("click", async () => {
-      const btn = document.getElementById("btn-voice");
-      if (!isRecording) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("Browser tidak mendukung perekaman suara");
-          return;
-        }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
-          };
-          mediaRecorder.onstop = () => {
-            stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            const reader = new FileReader();
-            reader.onload = () => {
-              setDraft({
-                kind: "voice",
-                name: "voice-note.webm",
-                mime: blob.type,
-                dataUrl: reader.result
-              });
-              showToast("Voice note siap dikirim");
-            };
-            reader.readAsDataURL(blob);
-          };
-          mediaRecorder.start();
-          isRecording = true;
-          btn.classList.add("recording");
-          showToast("Merekam voice note... klik lagi untuk stop");
-        } catch (_) {
-          showToast("Izin mikrofon ditolak");
-        }
-      } else {
-        isRecording = false;
-        btn.classList.remove("recording");
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
-        }
       }
-    });
-
-    document.getElementById("chat-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("msg-input");
-      const text = input.value.trim();
-      if (!text && !draftAttachment) return;
-
-      const convId = activeConvId;
-      const dbRoom = getChannelKeyForConv(convId);
-      const createdAt = new Date().toISOString();
-      const plainMessage = {
-        text,
-        attachment: draftAttachment
-      };
-
-      const encrypted = await encryptPayload(dbRoom, plainMessage);
-      const localItem = {
-        id: "msg_" + randomId(10),
-        room: dbRoom,
-        sender_id: profile.id,
-        sender_name: profile.name,
-        sender_handle: profile.handle,
-        text,
-        attachment: draftAttachment,
-        created_at: createdAt
-      };
-
-      input.value = "";
-      setDraft(null);
-      document.getElementById("file-input").value = "";
-
-      if (sb) {
-        const { data, error } = await sb
-          .from("chat_messages")
-          .insert({
-            room: dbRoom,
-            sender_id: profile.id,
-            sender_name: profile.name,
-            sender_handle: profile.handle,
-            content: "[E2EE]",
-            attachment: encrypted,
-            created_at: createdAt
-          })
-          .select()
-          .maybeSingle();
-
-        if (!error && data && data.id) {
-          localItem.id = data.id;
-        }
-      }
-
-      if (!Array.isArray(messagesByConv[convId])) messagesByConv[convId] = [];
-      messagesByConv[convId].push(localItem);
-      saveJson(STORAGE_KEYS.messages, messagesByConv);
-      renderMessages();
-    });
+    }
 
     function subscribeRealtime() {
       if (!sb) return;
-      if (rtSubscription) {
-        sb.removeChannel(rtSubscription);
-        rtSubscription = null;
+      if (rtChannel) {
+        sb.removeChannel(rtChannel);
+        rtChannel = null;
       }
-
-      rtSubscription = sb
-        .channel("kryptchat-live-sync")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, async (payload) => {
-          const row = payload.new;
-          if (!row || row.sender_id === profile.id) return;
-          const targetConv = row.room === `room_${roomCode6}` ? "room" : row.room;
-          if (targetConv !== activeConvId && !targetConv.startsWith("dm_")) return;
-
-          const decoded = await decodeStoredRow(row);
-          if (!Array.isArray(messagesByConv[targetConv])) messagesByConv[targetConv] = [];
-          if (!messagesByConv[targetConv].some((m) => String(m.id) === String(decoded.id))) {
-            messagesByConv[targetConv].push(decoded);
-            saveJson(STORAGE_KEYS.messages, messagesByConv);
-            if (targetConv === activeConvId) renderMessages();
-          }
-        })
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "user_statuses" }, (payload) => {
-          const s = payload.new;
-          if (!s) return;
-          if (!stories.some((x) => String(x.id) === String(s.id))) {
-            stories.unshift({
-              id: s.id,
-              user_id: s.user_id,
-              user_name: s.user_name,
-              user_handle: s.user_handle,
-              visibility: s.visibility || "public",
-              content: s.content,
-              reactions: {},
-              created_at: s.created_at
+      const ch = currentChannelKey();
+      rtChannel = sb
+        .channel("rt-" + ch)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `room=eq.${ch}` }, async (p) => {
+          const row = p.new;
+          if (!row || normalizeHandle(row.sender_handle) === normalizeHandle(profile.handle)) return;
+          const dec = await decryptPayload(ch, row.content);
+          const list = messagesStore[ch] || [];
+          if (!list.some((x) => String(x.id) === String(row.id))) {
+            list.push({
+              id: row.id,
+              sender_handle: row.sender_handle,
+              sender_name: row.sender_name,
+              text: dec.text || "",
+              attachment: dec.attachment || null,
+              created_at: row.created_at
             });
-            saveJson(STORAGE_KEYS.stories, stories);
-            renderStoriesList();
+            messagesStore[ch] = list;
+            localStorage.setItem(MESSAGES_KEY, JSON.stringify(messagesStore));
+            renderMessages(list);
           }
         })
         .subscribe();
     }
 
-    // =========================================================================
-    // TAB 2: STORY (CREATE, DELETE OWN, VIEW MODAL, REPLY, REACT)
-    // =========================================================================
-    function renderStoriesList() {
+    function renderStories() {
       const listEl = document.getElementById("story-list");
-      document.getElementById("story-count").textContent = String(stories.length);
       listEl.innerHTML = "";
+      const myHandle = normalizeHandle(profile.handle);
 
       if (!stories.length) {
-        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:10px;">Belum ada story. Buat story pertama kamu di atas.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--ink-muted); padding:16px;">Belum ada story.</div>`;
         return;
       }
 
       stories.forEach((st) => {
-        const isOwn = st.user_id === profile.id || normalizeHandle(st.user_handle) === normalizeHandle(profile.handle);
-        const row = document.createElement("div");
-        row.className = "story-item";
-        row.innerHTML = `
-          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-            <div class="story-ring">
-              <div class="story-ring-inner">${esc((st.user_name || "U").charAt(0).toUpperCase())}</div>
+        const isMine = normalizeHandle(st.handle) === myHandle;
+        const card = document.createElement("div");
+        card.className = "story-card";
+        const reactions = st.reactions || { "👍": 0, "❤️": 0, "😂": 0 };
+        const replies = st.replies || [];
+
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-size:13px; font-weight:800;">${esc(st.author)}</div>
+              <div class="mono" style="font-size:10.5px; color:var(--ink-muted);">${esc(st.handle)}</div>
             </div>
-            <div style="min-width:0; flex:1;">
-              <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                ${esc(st.user_name)} <span class="mono" style="font-size:11px; font-weight:500; color:var(--text-muted);">${esc(st.user_handle)}</span>
-              </div>
-              <div style="font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
-                ${esc(st.content)}
-              </div>
-            </div>
+            ${isMine ? `<button type="button" class="mini-btn del-story">Hapus</button>` : ""}
           </div>
-          ${isOwn ? `<button type="button" class="btn-danger story-del-btn" style="padding:6px 9px; font-size:11px;">Hapus</button>` : ""}
+          <div style="margin-top:8px; font-size:13.5px; line-height:1.45;">${esc(st.text)}</div>
+          <div class="react-row">
+            ${Object.keys(reactions).map((emo) => `<button type="button" class="react-btn" data-emo="${emo}">${emo} ${reactions[emo]}</button>`).join("")}
+          </div>
+          ${replies.length ? `<div style="margin-top:8px; display:flex; flex-direction:column; gap:4px;">${replies.map((r) => `<div style="font-size:11.5px; padding:6px 8px; border-radius:8px; background:var(--bg-card-2);"><b>${esc(r.from)}:</b> ${esc(r.text)}</div>`).join("")}</div>` : ""}
+          <form class="reply-story-form" style="display:flex; gap:6px; margin-top:8px;">
+            <input type="text" class="chat-input" style="padding:7px 11px; font-size:12px;" placeholder="Balas story..." required />
+            <button type="submit" class="mini-btn">Balas</button>
+          </form>
         `;
 
-        row.addEventListener("click", () => openStoryModal(st.id));
+        card.querySelector(".del-story")?.addEventListener("click", () => {
+          stories = stories.filter((x) => x.id !== st.id);
+          localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
+          renderStories();
+          showToast("Story dihapus");
+        });
 
-        const delBtn = row.querySelector(".story-del-btn");
-        if (delBtn) {
-          delBtn.addEventListener("click", async (ev) => {
-            ev.stopPropagation();
-            if (sb) {
-              await sb.from("user_statuses").delete().eq("id", st.id).catch(() => {});
-            }
-            stories = stories.filter((x) => String(x.id) !== String(st.id));
-            saveJson(STORAGE_KEYS.stories, stories);
-            renderStoriesList();
-            showToast("Story dihapus");
-          });
+        card.querySelectorAll(".react-btn").forEach((b) => {
+          b.onclick = () => {
+            const emo = b.dataset.emo;
+            st.reactions = st.reactions || { "👍": 0, "❤️": 0, "😂": 0 };
+            st.reactions[emo] = (st.reactions[emo] || 0) + 1;
+            localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
+            renderStories();
+          };
+        });
+
+        card.querySelector(".reply-story-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = e.target.querySelector("input");
+          const val = inp.value.trim();
+          if (!val) return;
+          st.replies = st.replies || [];
+          st.replies.push({ from: profile.name || myHandle, text: val });
+          localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
+          inp.value = "";
+          renderStories();
+          showToast("Balasan terkirim");
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    async function enterMainApp(userObj, fallbackLabel = "") {
+      currentUser = userObj;
+      if (!profile.name || profile.name === "Pengguna") {
+        const derived =
+          userObj?.user_metadata?.full_name ||
+          userObj?.user_metadata?.name ||
+          (userObj?.email ? userObj.email.split("@")[0] : "") ||
+          fallbackLabel ||
+          "Pengguna";
+        profile.name = derived;
+        profile.handle = normalizeHandle(derived);
+      }
+      if (userObj?.user_metadata?.avatar_url && !profile.avatarUrl) {
+        profile.avatarUrl = userObj.user_metadata.avatar_url;
+      }
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+
+      cleanUrlAuthParams();
+      syncProfileUI();
+      renderFriendPills();
+      renderFriendsListInProfile();
+      renderStories();
+      switchScreen("screen-app");
+
+      if (!appEntered) {
+        appEntered = true;
+        await loadMessages();
+        subscribeRealtime();
+      }
+    }
+
+    // Event listeners
+    document.getElementById("theme-auth-btn").onclick = () =>
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    document.getElementById("theme-app-btn").onclick = () =>
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+    document.querySelectorAll(".auth-tab").forEach((btn) => {
+      btn.onclick = () => {
+        authMode = btn.dataset.mode;
+        document.querySelectorAll(".auth-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("btn-email-submit").textContent = authMode === "signup" ? "Daftar Akun" : "Sign In";
+      };
+    });
+
+    document.getElementById("btn-google").onclick = async () => {
+      if (!sb) {
+        const localUser = { id: "local_google", email: "google@local.dev", user_metadata: { full_name: "Google User" } };
+        localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(localUser));
+        await enterMainApp(localUser, "Google User");
+        return;
+      }
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo }
+      });
+      if (error) showAuthNotice(error.message);
+    };
+
+    document.getElementById("email-auth-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!email || password.length < 6) return showAuthNotice("Email dan password (min. 6 karakter) wajib diisi.");
+
+      if (!sb) {
+        const localUser = { id: "local_" + Date.now(), email, user_metadata: { full_name: email.split("@")[0] } };
+        localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(localUser));
+        await enterMainApp(localUser, email.split("@")[0]);
+        return;
+      }
+
+      if (authMode === "signup") {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) return showAuthNotice(error.message);
+        if (data?.user && data?.session) {
+          await enterMainApp(data.user, email.split("@")[0]);
+        } else {
+          showAuthNotice("Pendaftaran berhasil. Cek inbox email untuk konfirmasi lalu Sign In.");
         }
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showAuthNotice(error.message);
+        if (data?.user) await enterMainApp(data.user, email.split("@")[0]);
+      }
+    };
 
-        listEl.appendChild(row);
-      });
-    }
-
-    document.getElementById("story-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const textEl = document.getElementById("story-text");
-      const visEl = document.getElementById("story-visibility");
-      const content = textEl.value.trim();
-      if (!content) return;
-
-      const newStory = {
-        id: "st_" + randomId(9),
-        user_id: profile.id,
-        user_name: profile.name,
-        user_handle: profile.handle,
-        visibility: visEl.value,
-        content,
-        reactions: {},
-        created_at: new Date().toISOString()
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === btn.dataset.pane));
       };
-
-      if (sb) {
-        const { data, error } = await sb
-          .from("user_statuses")
-          .insert({
-            user_id: profile.id,
-            user_name: profile.name,
-            user_handle: profile.handle,
-            visibility: visEl.value,
-            content
-          })
-          .select()
-          .maybeSingle();
-        if (!error && data && data.id) newStory.id = data.id;
-      }
-
-      stories.unshift(newStory);
-      saveJson(STORAGE_KEYS.stories, stories);
-      textEl.value = "";
-      renderStoriesList();
-      showToast("Story dipublikasikan");
     });
 
-    function openStoryModal(storyId) {
-      const found = stories.find((s) => String(s.id) === String(storyId));
-      if (!found) return;
-      activeStory = found;
-
-      const isOwn = found.user_id === profile.id || normalizeHandle(found.user_handle) === normalizeHandle(profile.handle);
-      document.getElementById("story-modal-author").textContent = found.user_name;
-      document.getElementById("story-modal-meta").textContent = `${found.user_handle} • ${formatClock(found.created_at)}`;
-      document.getElementById("story-modal-content").textContent = found.content;
-      document.getElementById("btn-delete-story").style.display = isOwn ? "inline-flex" : "none";
-
-      renderStoryReactions();
-      document.getElementById("story-modal").classList.add("open");
-    }
-
-    function renderStoryReactions() {
-      const box = document.getElementById("story-modal-reactions");
-      if (!activeStory || !activeStory.reactions) {
-        box.textContent = "";
-        return;
-      }
-      const entries = Object.entries(activeStory.reactions).filter(([, c]) => c > 0);
-      box.textContent = entries.length ? entries.map(([em, c]) => `${em} ${c}`).join("   ") : "Belum ada reaksi";
-    }
-
-    document.getElementById("btn-close-story").addEventListener("click", () => {
-      activeStory = null;
-      document.getElementById("story-modal").classList.remove("open");
-    });
-
-    document.getElementById("btn-delete-story").addEventListener("click", async () => {
-      if (!activeStory) return;
-      const targetId = activeStory.id;
-      if (sb) {
-        await sb.from("user_statuses").delete().eq("id", targetId).catch(() => {});
-      }
-      stories = stories.filter((s) => String(s.id) !== String(targetId));
-      saveJson(STORAGE_KEYS.stories, stories);
-      activeStory = null;
-      document.getElementById("story-modal").classList.remove("open");
-      renderStoriesList();
-      showToast("Story dihapus");
-    });
-
-    document.querySelectorAll(".react-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!activeStory) return;
-        const emoji = btn.dataset.emoji;
-        if (!activeStory.reactions) activeStory.reactions = {};
-        activeStory.reactions[emoji] = (activeStory.reactions[emoji] || 0) + 1;
-        saveJson(STORAGE_KEYS.stories, stories);
-        renderStoryReactions();
-        showToast(`Bereaksi ${emoji}`);
-      });
-    });
-
-    document.getElementById("story-reply-form").addEventListener("submit", async (e) => {
+    document.getElementById("chat-form").onsubmit = async (e) => {
       e.preventDefault();
-      if (!activeStory) return;
-      const inp = document.getElementById("story-reply-input");
-      const replyText = inp.value.trim();
-      if (!replyText) return;
-
-      const isOwn = normalizeHandle(activeStory.user_handle) === normalizeHandle(profile.handle);
-      const targetConv = isOwn ? "room" : dmKeyFor(profile.handle, activeStory.user_handle);
-      const targetTitle = isOwn ? "Ruang Obrolan" : activeStory.user_name || activeStory.user_handle;
-
-      if (!isOwn && !friends.some((f) => normalizeHandle(f.handle) === normalizeHandle(activeStory.user_handle))) {
-        friends.unshift({ handle: normalizeHandle(activeStory.user_handle), name: activeStory.user_name || activeStory.user_handle });
-        saveJson(STORAGE_KEYS.friends, friends);
-        renderConvStrip();
-        renderFriendsList();
-      }
-
-      const formattedText = `Balasan story "${activeStory.content.slice(0, 36)}": ${replyText}`;
-      const dbRoom = getChannelKeyForConv(targetConv);
-      const encrypted = await encryptPayload(dbRoom, { text: formattedText, attachment: null });
-      const createdAt = new Date().toISOString();
-
-      const item = {
-        id: "msg_" + randomId(10),
-        room: dbRoom,
-        sender_id: profile.id,
-        sender_name: profile.name,
-        sender_handle: profile.handle,
-        text: formattedText,
-        attachment: null,
-        created_at: createdAt
-      };
-
-      if (sb) {
-        await sb.from("chat_messages").insert({
-          room: dbRoom,
-          sender_id: profile.id,
-          sender_name: profile.name,
-          sender_handle: profile.handle,
-          content: "[E2EE]",
-          attachment: encrypted,
-          created_at: createdAt
-        }).catch(() => {});
-      }
-
-      if (!Array.isArray(messagesByConv[targetConv])) messagesByConv[targetConv] = [];
-      messagesByConv[targetConv].push(item);
-      saveJson(STORAGE_KEYS.messages, messagesByConv);
-
+      const inp = document.getElementById("chat-text");
+      const txt = inp.value.trim();
+      if (!txt) return;
       inp.value = "";
-      activeStory = null;
-      document.getElementById("story-modal").classList.remove("open");
+      await sendChatMessage(txt);
+    };
 
-      // Switch to Chat tab and open conversation
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "panel-chat"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-chat"));
-      await selectConversation(targetConv, targetTitle);
-      showToast("Balasan dikirim ke chat");
-    });
-
-    // =========================================================================
-    // TAB 3: SUPPORT (@shafiq21n + SARAN & KRITIK)
-    // =========================================================================
-    document.getElementById("btn-copy-tg").addEventListener("click", () => {
-      navigator.clipboard?.writeText("@shafiq21n").catch(() => {});
-      showToast("Username @shafiq21n disalin");
-    });
-
-    document.getElementById("feedback-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const cat = document.getElementById("feedback-category").value;
-      const msg = document.getElementById("feedback-text").value.trim();
-      if (!msg) return;
-
-      if (sb) {
-        await sb.from("app_feedback").insert({
-          sender_handle: profile.handle,
-          sender_name: profile.name,
-          category: cat,
-          message: msg
-        }).catch(() => {});
-      }
-
-      document.getElementById("feedback-text").value = "";
-      showToast("Saran & kritik terkirim");
-    });
-
-    // =========================================================================
-    // TAB 4: PROFIL (6-DIGIT ROOM, EDIT PROFILE, ADD FRIEND BY @USERNAME, LOGOUT)
-    // =========================================================================
-    function renderProfileTab() {
-      document.getElementById("profile-room-code").textContent = roomCode6;
-      document.getElementById("prof-name").value = profile.name || "";
-      document.getElementById("prof-username").value = profile.handle || "";
-      document.getElementById("prof-avatar-url").value = profile.avatarUrl || "";
-      paintAvatar(document.getElementById("profile-preview-avatar"), profile.name, profile.avatarUrl);
-    }
-
-    document.getElementById("btn-copy-room").addEventListener("click", () => {
-      navigator.clipboard?.writeText(roomCode6).catch(() => {});
-      showToast(`Kode room ${roomCode6} disalin`);
-    });
-
-    document.getElementById("btn-gen-room").addEventListener("click", async () => {
-      roomCode6 = ensureSixDigit("");
-      saveJson(STORAGE_KEYS.room, roomCode6);
-      renderProfileTab();
-      if (activeConvId === "room") await loadConversationMessages("room");
-      showToast("Kode room 6 digit baru dibuat");
-    });
-
-    document.getElementById("btn-apply-room").addEventListener("click", async () => {
-      const raw = document.getElementById("profile-room-input").value.replace(/\D/g, "");
-      if (raw.length !== 6) {
-        showToast("Masukkan tepat 6 digit angka");
-        return;
-      }
-      roomCode6 = raw;
-      saveJson(STORAGE_KEYS.room, roomCode6);
-      document.getElementById("profile-room-input").value = "";
-      renderProfileTab();
-      if (activeConvId === "room") await loadConversationMessages("room");
-      showToast("Kode room diperbarui");
-    });
-
-    document.getElementById("btn-pick-avatar").addEventListener("click", () => {
-      document.getElementById("avatar-file-input").click();
-    });
-
-    document.getElementById("avatar-file-input").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
+    document.getElementById("btn-attach").onclick = () => document.getElementById("file-picker").click();
+    document.getElementById("file-picker").onchange = (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
-      if (file.size > 1.5 * 1024 * 1024) {
-        showToast("Foto profil maksimal 1.5 MB");
-        return;
-      }
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("prof-avatar-url").value = reader.result;
-        paintAvatar(document.getElementById("profile-preview-avatar"), document.getElementById("prof-name").value, reader.result);
+      reader.onload = async () => {
+        const isImg = file.type.startsWith("image/");
+        await sendChatMessage("", {
+          type: isImg ? "image" : "file",
+          name: file.name,
+          dataUrl: reader.result
+        });
       };
       reader.readAsDataURL(file);
-    });
+      e.target.value = "";
+    };
 
-    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+    document.getElementById("btn-voice").onclick = async () => {
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = () => sendChatMessage("", { type: "audio", name: "voice-note.webm", dataUrl: reader.result });
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          showToast("Merekam voice note... klik lagi untuk kirim");
+        } catch (_) {
+          showToast("Izin mikrofon ditolak");
+        }
+      } else {
+        mediaRecorder?.stop();
+        isRecording = false;
+      }
+    };
+
+    document.getElementById("story-form").onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("story-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      stories.unshift({
+        id: "st_" + Date.now(),
+        author: profile.name || "Pengguna",
+        handle: normalizeHandle(profile.handle),
+        text,
+        reactions: { "👍": 0, "❤️": 0, "😂": 0 },
+        replies: []
+      });
+      localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
+      inp.value = "";
+      renderStories();
+      showToast("Story diposting");
+    };
+
+    document.getElementById("btn-new-room").onclick = () => {
+      roomCode = gen6Digits();
+      localStorage.setItem(ROOM_KEY, roomCode);
+      syncProfileUI();
+      if (activeTarget === "room") loadMessages();
+      showToast("Kode room baru dibuat");
+    };
+
+    document.getElementById("btn-apply-room").onclick = () => {
+      const v = document.getElementById("join-room-input").value.replace(/\D/g, "").slice(0, 6);
+      if (v.length !== 6) return showToast("Masukkan 6 digit angka");
+      roomCode = v;
+      localStorage.setItem(ROOM_KEY, roomCode);
+      document.getElementById("join-room-input").value = "";
+      syncProfileUI();
+      if (activeTarget === "room") loadMessages();
+      showToast("Masuk ke room");
+    };
+
+    document.getElementById("prof-avatar-file").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        document.getElementById("prof-avatar-url").value = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("profile-form").onsubmit = (e) => {
       e.preventDefault();
       profile.name = document.getElementById("prof-name").value.trim() || "Pengguna";
-      profile.handle = normalizeHandle(document.getElementById("prof-username").value);
       profile.avatarUrl = document.getElementById("prof-avatar-url").value.trim();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      syncProfileUI();
+      showToast("Profil disimpan");
+    };
 
-      saveJson(STORAGE_KEYS.profile, profile);
-      syncChromeHeader();
-      renderProfileTab();
-      renderConvStrip();
+    document.getElementById("btn-logout").onclick = async () => {
+      localStorage.removeItem(LOCAL_AUTH_KEY);
+      if (sb) await sb.auth.signOut().catch(() => {});
+      currentUser = null;
+      appEntered = false;
+      switchScreen("screen-auth");
+    };
 
-      if (sb) {
-        await sb.from("user_roles").upsert({
-          user_handle: profile.handle,
-          display_name: profile.name,
-          custom_tag: "Member",
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_handle" }).catch(() => {});
+    document.getElementById("add-friend-form").onsubmit = (e) => {
+      e.preventDefault();
+      const h = normalizeHandle(document.getElementById("friend-username-input").value);
+      if (!friends.includes(h)) {
+        friends.unshift(h);
+        localStorage.setItem(FRIENDS_KEY, JSON.stringify(friends));
       }
+      document.getElementById("friend-username-input").value = "";
+      renderFriendsListInProfile();
+      renderFriendPills();
+      showToast("Teman ditambahkan");
+    };
 
-      showToast("Perubahan profil disimpan");
-    });
+    (async function init() {
+      applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+      syncProfileUI();
+      renderFriendsListInProfile();
+      renderFriendPills();
+      renderStories();
 
-    function renderFriendsList() {
-      const box = document.getElementById("friends-list");
-      box.innerHTML = "";
-      if (!friends.length) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Belum ada teman. Cari lewat @username di atas.</div>`;
+      if (!sb) {
+        const savedLocal = loadJson(LOCAL_AUTH_KEY, null);
+        if (savedLocal) {
+          await enterMainApp(savedLocal);
+        } else {
+          switchScreen("screen-auth");
+        }
         return;
       }
-
-      friends.forEach((f) => {
-        const row = document.createElement("div");
-        row.className = "friend-row";
-        row.innerHTML = `
-          <div style="min-width:0;">
-            <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(f.name || f.handle)}</div>
-            <div class="mono" style="font-size:11px; color:var(--text-muted);">${esc(f.handle)}</div>
-          </div>
-          <button type="button" class="btn-secondary chat-friend-btn">Chat</button>
-        `;
-        row.querySelector(".chat-friend-btn").addEventListener("click", async () => {
-          const cid = dmKeyFor(profile.handle, f.handle);
-          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "panel-chat"));
-          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-chat"));
-          await selectConversation(cid, f.name || f.handle);
-        });
-        box.appendChild(row);
-      });
-    }
-
-    document.getElementById("friend-search-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("friend-search-input");
-      const queryHandle = normalizeHandle(inp.value);
-      if (queryHandle.length < 2) return;
-
-      let matchedName = queryHandle;
-      if (sb) {
-        const { data } = await sb
-          .from("user_roles")
-          .select("user_handle, display_name")
-          .ilike("user_handle", queryHandle)
-          .maybeSingle();
-        if (data && data.display_name) {
-          matchedName = data.display_name;
-        }
-        await sb.from("friend_requests").insert({
-          sender_handle: profile.handle,
-          sender_name: profile.name,
-          receiver_handle: queryHandle,
-          receiver_name: matchedName,
-          status: "accepted"
-        }).catch(() => {});
-      }
-
-      if (!friends.some((x) => normalizeHandle(x.handle) === queryHandle)) {
-        friends.unshift({ handle: queryHandle, name: matchedName });
-        saveJson(STORAGE_KEYS.friends, friends);
-      }
-
-      inp.value = "";
-      renderFriendsList();
-      renderConvStrip();
-      showToast(`${queryHandle} ditambahkan`);
-    });
-
-    document.getElementById("btn-logout").addEventListener("click", async () => {
-      if (rtSubscription && sb) {
-        sb.removeChannel(rtSubscription);
-        rtSubscription = null;
-      }
-      if (sb) {
-        await sb.auth.signOut().catch(() => {});
-      }
-      showLoginScreen();
-      showToast("Berhasil logout");
-    });
-
-    // =========================================================================
-    // BOOTSTRAP
-    // =========================================================================
-    (async function init() {
-      applyTheme(loadJson(STORAGE_KEYS.theme, "dark"));
-
-    
-
-      sb.auth.onAuthStateChange(async (event, session) => {
-        if (session?.user) {
-          await enterMainApp(session.user);
-        } else if (event === "SIGNED_OUT") {
-          showLoginScreen();
-        }
-      });
 
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         await enterMainApp(session.user);
       } else {
-        showLoginScreen();
+        switchScreen("screen-auth");
       }
+
+      sb.auth.onAuthStateChange(async (event, sessionState) => {
+        if (sessionState?.user) {
+          await enterMainApp(sessionState.user);
+        } else if (event === "SIGNED_OUT") {
+          currentUser = null;
+          appEntered = false;
+          switchScreen("screen-auth");
+        }
+      });
     })();
   </script>
 </body>
