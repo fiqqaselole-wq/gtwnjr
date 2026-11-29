@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root,
     [data-theme="dark"] {
@@ -17,17 +17,19 @@
       --bg-card: #121212;
       --bg-card-2: #181818;
       --bg-input: #0a0a0a;
-      --border: rgba(255, 255, 255, 0.11);
-      --border-strong: rgba(255, 255, 255, 0.24);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.26);
       --ink: #ffffff;
-      --ink-muted: #a1a1aa;
-      --ink-dim: #71717a;
+      --ink-muted: #b4b4bc;
+      --ink-dim: #8a8a96;
       --accent: #ffffff;
       --accent-ink: #060606;
       --bubble-self: #ffffff;
       --bubble-self-ink: #060606;
       --bubble-other: #161616;
       --bubble-other-ink: #f4f4f5;
+      --status-on: #22c55e;
+      --status-off: #ef4444;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -39,20 +41,27 @@
       --bg-card: #f5f5f5;
       --bg-card-2: #ebebeb;
       --bg-input: #ffffff;
-      --border: rgba(0, 0, 0, 0.1);
-      --border-strong: rgba(0, 0, 0, 0.22);
+      --border: rgba(0, 0, 0, 0.11);
+      --border-strong: rgba(0, 0, 0, 0.24);
       --ink: #09090b;
-      --ink-muted: #52525b;
-      --ink-dim: #71717a;
+      --ink-muted: #4b4b55;
+      --ink-dim: #666672;
       --accent: #09090b;
       --accent-ink: #ffffff;
       --bubble-self: #09090b;
       --bubble-self-ink: #ffffff;
       --bubble-other: #f2f2f3;
       --bubble-other-ink: #09090b;
+      --status-on: #16a34a;
+      --status-off: #dc2626;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       margin: 0;
@@ -61,20 +70,40 @@
       height: 100%;
       background: var(--bg-page);
       color: var(--ink);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
       overflow: hidden;
     }
 
-    input, textarea, select { user-select: text; -webkit-user-select: text; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    input, textarea, select, button {
+      font-family: inherit;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      font-size: 15px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .screen { display: none; width: 100%; height: 100dvh; }
-    .screen.active { display: flex; animation: fadeSlide 0.22s ease; }
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeSlide 0.2s ease;
+    }
 
     /* AUTH SCREEN */
     .auth-wrap {
@@ -89,11 +118,11 @@
 
     .auth-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: 22px;
-      padding: 22px 20px;
+      padding: 24px 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
@@ -101,19 +130,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
     .logo-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: var(--accent);
       color: var(--accent-ink);
       display: flex;
@@ -123,9 +152,9 @@
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg-card-2);
       color: var(--ink);
@@ -133,44 +162,79 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      position: relative;
+      flex-shrink: 0;
       transition: transform 0.14s ease, background 0.16s ease;
     }
 
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.recording {
+      border-color: var(--status-off);
+      color: var(--status-off);
+    }
+
+    .inbox-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--status-off);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .inbox-dot.visible {
+      display: inline-flex;
+    }
 
     .btn-google {
       width: 100%;
-      padding: 12px 14px;
+      padding: 13px 16px;
       border-radius: 13px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
-      font-family: inherit;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 10px;
       cursor: pointer;
       transition: transform 0.14s ease, opacity 0.14s ease;
     }
 
-    .btn-google:active { transform: scale(0.98); }
+    .btn-google:active {
+      transform: scale(0.98);
+    }
 
     .divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 14px 0;
-      font-size: 11px;
+      margin: 15px 0;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink-dim);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
-    .divider::before, .divider::after {
+    .divider::before,
+    .divider::after {
       content: "";
       flex: 1;
       height: 1px;
@@ -180,21 +244,21 @@
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      gap: 6px;
       padding: 4px;
       border-radius: 12px;
       background: var(--bg-card-2);
       border: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
     .auth-tab {
-      padding: 7px 10px;
+      padding: 9px 12px;
       border: none;
       border-radius: 9px;
       background: transparent;
       color: var(--ink-muted);
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease;
@@ -205,31 +269,39 @@
       color: var(--accent-ink);
     }
 
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
     .field {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--bg-input);
       color: var(--ink);
-      font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14.5px;
       outline: none;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       transition: border-color 0.16s ease;
     }
 
-    .field:focus { border-color: var(--accent); }
+    .field:focus {
+      border-color: var(--accent);
+    }
 
     .btn-primary {
       width: 100%;
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card-2);
       color: var(--ink);
-      font-family: inherit;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.14s ease, background 0.16s ease;
@@ -241,17 +313,19 @@
       border-color: var(--accent);
     }
 
-    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
 
     .auth-notice {
       display: none;
-      margin-top: 10px;
-      padding: 10px 12px;
+      margin-top: 11px;
+      padding: 11px 13px;
       border-radius: 11px;
       background: var(--bg-card-2);
       border: 1px solid var(--border-strong);
-      font-size: 12px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      line-height: 1.5;
       color: var(--ink);
     }
 
@@ -260,41 +334,42 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       height: 100dvh;
       margin: 0 auto;
       background: var(--bg-shell);
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
       overflow: hidden;
+      position: relative;
     }
 
     .topbar {
       flex-shrink: 0;
-      padding: calc(10px + var(--safe-top)) 12px 10px;
+      padding: calc(11px + var(--safe-top)) 14px 11px;
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .topbar-user {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
 
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 800;
-      font-size: 14px;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -303,19 +378,58 @@
       border: 1px solid var(--border-strong);
     }
 
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-    .e2ee-pill {
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-card-2);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 13px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .room-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--bg-card-2);
       border: 1px solid var(--border);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
-      color: var(--ink-muted);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .status-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-off);
+      flex-shrink: 0;
+    }
+
+    .status-led.online {
+      background: var(--status-on);
     }
 
     .content-area {
@@ -342,7 +456,7 @@
     /* CHAT PANE */
     .chat-subbar {
       flex-shrink: 0;
-      padding: 7px 12px;
+      padding: 8px 12px;
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -354,20 +468,22 @@
     .friend-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       overflow-x: auto;
       scrollbar-width: none;
     }
 
-    .friend-pills::-webkit-scrollbar { display: none; }
+    .friend-pills::-webkit-scrollbar {
+      display: none;
+    }
 
     .f-chip {
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--ink-muted);
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -384,15 +500,15 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 12px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .bubble {
-      max-width: 82%;
-      padding: 9px 12px;
+      max-width: 84%;
+      padding: 10px 14px;
       border-radius: 16px;
       animation: fadeSlide 0.18s ease;
       word-break: break-word;
@@ -414,24 +530,33 @@
       border-bottom-right-radius: 4px;
     }
 
+    .bubble-sender {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
     .bubble img.chat-img {
-      max-width: 220px;
-      max-height: 220px;
+      max-width: 240px;
+      max-height: 240px;
       border-radius: 10px;
       display: block;
-      margin-top: 4px;
+      margin-top: 6px;
       object-fit: cover;
     }
 
     .file-box {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      padding: 6px 10px;
+      gap: 7px;
+      margin-top: 6px;
+      padding: 8px 11px;
       border-radius: 10px;
       background: rgba(128, 128, 128, 0.16);
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       text-decoration: none;
       color: inherit;
@@ -442,107 +567,192 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 4px;
-      font-size: 10px;
-      opacity: 0.65;
+      margin-top: 5px;
+      font-size: 11.5px;
+      opacity: 0.72;
+    }
+
+    .draft-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-card-2);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .draft-bar.active {
+      display: flex;
     }
 
     .composer {
       flex-shrink: 0;
-      padding: 8px 10px calc(8px + var(--safe-bottom));
+      padding: 9px 10px calc(9px + var(--safe-bottom));
       background: var(--bg-header);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .chat-input {
       flex: 1;
       min-width: 0;
-      padding: 10px 13px;
+      padding: 11px 14px;
       border-radius: 20px;
       border: 1px solid var(--border-strong);
       background: var(--bg-input);
       color: var(--ink);
-      font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14.5px;
       outline: none;
     }
 
-    .chat-input:focus { border-color: var(--accent); }
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
 
     .send-btn {
-      padding: 10px 14px;
+      padding: 11px 16px;
       border-radius: 20px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
-      font-family: inherit;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    /* SCROLL PANELS (STORY / SUPPORT / PROFIL) */
+    /* SCROLL PANELS */
     .scroll-body {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 12px 20px;
+      padding: 14px 12px 24px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 15px;
     }
 
     .card-title {
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 800;
-      margin: 0 0 8px;
+      margin: 0 0 10px;
     }
 
     .story-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
+      padding: 14px;
       animation: fadeSlide 0.2s ease;
+      touch-action: pan-y;
+      transition: transform 0.18s ease;
+    }
+
+    .story-card.swiping {
+      transition: none;
+    }
+
+    .story-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
     }
 
     .react-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 8px;
       flex-wrap: wrap;
     }
 
     .react-btn {
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-card-2);
       color: var(--ink);
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .mini-btn {
-      padding: 6px 10px;
-      border-radius: 9px;
+      padding: 7px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card-2);
       color: var(--ink);
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .mini-btn.acc {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .story-reply-box {
+      display: none;
+      margin-top: 10px;
+      gap: 7px;
+    }
+
+    .story-reply-box.open {
+      display: flex;
+    }
+
+    /* INBOX DRAWER */
+    .inbox-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(0, 0, 0, 0.65);
+      justify-content: flex-end;
+    }
+
+    .inbox-backdrop.open {
+      display: flex;
+    }
+
+    .inbox-drawer {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border-strong);
+      padding: calc(14px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .inbox-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* 4 BOTTOM TABS */
@@ -551,7 +761,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      padding: 6px 8px calc(8px + var(--safe-bottom));
+      padding: 7px 8px calc(8px + var(--safe-bottom));
       background: var(--bg-header);
       border-top: 1px solid var(--border);
     }
@@ -560,14 +770,13 @@
       border: none;
       background: transparent;
       color: var(--ink-dim);
-      padding: 7px 4px;
+      padding: 8px 4px;
       border-radius: 11px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-family: inherit;
-      font-size: 10.5px;
+      gap: 4px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease;
@@ -584,23 +793,38 @@
       top: calc(14px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      z-index: 100;
-      padding: 8px 14px;
+      z-index: 120;
+      padding: 9px 15px;
       border-radius: 999px;
       background: var(--accent);
       color: var(--accent-ink);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <!-- INBOX DRAWER (TOP-RIGHT) -->
+  <div id="inbox-backdrop" class="inbox-backdrop" role="dialog" aria-modal="true" aria-label="Inbox">
+    <aside class="inbox-drawer">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="font-size:16px; font-weight:800;">Inbox</div>
+        <button type="button" id="btn-close-inbox" class="icon-btn" title="Tutup Inbox">✕</button>
+      </div>
+      <div style="font-size:13px; color:var(--ink-muted);">Permintaan pertemanan masuk &amp; notifikasi aktivitas.</div>
+      <div id="inbox-list" style="display:flex; flex-direction:column; gap:9px;"></div>
+    </aside>
+  </div>
 
   <!-- AUTHENTICATION SCREEN -->
   <section id="screen-auth" class="screen active">
@@ -609,21 +833,20 @@
         <div class="brand-row">
           <div class="brand-left">
             <div class="logo-mark" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
             <div>
-              <div style="font-size:15px; font-weight:800; letter-spacing:-0.01em;">PulseRoom</div>
-              <div style="font-size:11px; color:var(--ink-muted);">End-to-End Encrypted Chat</div>
+              <div style="font-size:16px; font-weight:800; letter-spacing:-0.01em;">PulseRoom</div>
+              <div style="font-size:12.5px; color:var(--ink-muted);">Encrypted Chat Room</div>
             </div>
           </div>
-
           <button type="button" id="theme-auth-btn" class="icon-btn" title="Ganti Tema">◐</button>
         </div>
 
         <button type="button" id="btn-google" class="btn-google">
-          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
           </svg>
           <span>Lanjutkan dengan Google</span>
@@ -637,8 +860,15 @@
         </div>
 
         <form id="email-auth-form">
-          <input id="auth-email" type="email" class="field" placeholder="Email" autocomplete="email" required />
-          <input id="auth-password" type="password" class="field" placeholder="Password (min. 6 karakter)" autocomplete="current-password" required />
+          <label class="field-label" for="auth-name" id="auth-name-label" style="display:none;">Nama Tampilan</label>
+          <input id="auth-name" type="text" class="field" maxlength="32" placeholder="Nama kamu" style="display:none;" />
+
+          <label class="field-label" for="auth-email">Email</label>
+          <input id="auth-email" type="email" class="field" placeholder="nama@email.com" autocomplete="email" required />
+
+          <label class="field-label" for="auth-password">Password</label>
+          <input id="auth-password" type="password" class="field" minlength="6" placeholder="Minimal 6 karakter" autocomplete="current-password" required />
+
           <button type="submit" id="btn-email-submit" class="btn-primary solid">Sign In</button>
         </form>
 
@@ -654,28 +884,45 @@
         <div class="topbar-user">
           <div id="top-avatar" class="avatar">P</div>
           <div style="min-width:0;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span id="top-name" style="font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pengguna</span>
-              <span class="e2ee-pill">E2EE</span>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span id="top-name" style="font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pengguna</span>
+              <span class="room-status-pill" id="room-status-pill">
+                <span id="room-status-led" class="status-led"></span>
+                <span id="room-status-text">Offline</span>
+              </span>
             </div>
-            <div id="top-handle" class="mono" style="font-size:11px; color:var(--ink-muted);">@user</div>
+            <div id="top-handle" class="mono" style="font-size:12.5px; color:var(--ink-muted);">@user</div>
           </div>
         </div>
 
-        <button type="button" id="theme-app-btn" class="icon-btn" title="Ganti Tema">◐</button>
+        <div style="display:flex; align-items:center; gap:7px;">
+          <button type="button" id="btn-open-inbox" class="icon-btn" title="Inbox" aria-label="Inbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+              <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+            </svg>
+            <span id="inbox-badge" class="inbox-dot">0</span>
+          </button>
+          <button type="button" id="theme-app-btn" class="icon-btn" title="Ganti Tema">◐</button>
+        </div>
       </header>
 
       <div class="content-area">
-        <!-- TAB 1: CHAT (Room code intentionally hidden here) -->
+        <!-- TAB 1: CHAT (6-digit room code intentionally hidden here) -->
         <div id="pane-chat" class="tab-pane active">
           <div class="chat-subbar">
             <div id="friend-pills" class="friend-pills">
               <button type="button" class="f-chip active" data-target="room">Room Chat</button>
             </div>
-            <span id="chat-peer-label" style="font-size:11px; font-weight:700; color:var(--ink-muted); white-space:nowrap;">Ruang Terenkripsi</span>
+            <span id="chat-peer-label" style="font-size:12.5px; font-weight:700; color:var(--ink-muted); white-space:nowrap;">Ruang Chat</span>
           </div>
 
           <div id="thread" class="thread"></div>
+
+          <div id="draft-bar" class="draft-bar">
+            <span id="draft-label">Lampiran siap dikirim</span>
+            <button type="button" id="btn-clear-draft" class="mini-btn" style="padding:4px 9px;">Batal</button>
+          </div>
 
           <form id="chat-form" class="composer">
             <input id="file-picker" type="file" hidden />
@@ -697,7 +944,11 @@
               </form>
             </div>
 
-            <div id="story-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+            <div style="font-size:13px; color:var(--ink-muted); padding:0 2px;">
+              Klik <b>Balas</b> atau geser kartu story ke kanan/kiri untuk membalas.
+            </div>
+
+            <div id="story-list" style="display:flex; flex-direction:column; gap:11px;"></div>
           </div>
         </div>
 
@@ -706,7 +957,7 @@
           <div class="scroll-body">
             <div class="card">
               <div class="card-title">Bantuan &amp; Support</div>
-              <p style="margin:0 0 10px; font-size:12.5px; line-height:1.5; color:var(--ink-muted);">
+              <p style="margin:0 0 12px; font-size:13.5px; line-height:1.55; color:var(--ink-muted);">
                 Butuh bantuan langsung atau kendala akun? Hubungi Telegram resmi:
               </p>
               <a
@@ -722,18 +973,18 @@
           </div>
         </div>
 
-        <!-- TAB 4: PROFIL (Room code shown here + Edit Profile + Add Friend + Logout) -->
+        <!-- TAB 4: PROFIL (6-digit room code shown here + Edit Profile + Add Friend + Logout) -->
         <div id="pane-profile" class="tab-pane">
           <div class="scroll-body">
             <div class="card">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div>
-                  <div style="font-size:11px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em;">Kode Room (6 Digit)</div>
-                  <div id="profile-room-code" class="mono" style="font-size:20px; font-weight:800; letter-spacing:0.18em; margin-top:2px;">000000</div>
+                  <div style="font-size:12px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em;">Kode Room (6 Digit)</div>
+                  <div id="profile-room-code" class="mono" style="font-size:21px; font-weight:800; letter-spacing:0.18em; margin-top:3px;">000000</div>
                 </div>
                 <button type="button" id="btn-new-room" class="mini-btn">Acak Room</button>
               </div>
-              <div style="display:flex; gap:8px; margin-top:10px;">
+              <div style="display:flex; gap:8px; margin-top:11px;">
                 <input id="join-room-input" type="text" inputmode="numeric" maxlength="6" class="field mono" style="margin-bottom:0;" placeholder="Masukkan 6 digit room" />
                 <button type="button" id="btn-apply-room" class="mini-btn">Masuk</button>
               </div>
@@ -742,16 +993,16 @@
             <div class="card">
               <div class="card-title">Edit Profil</div>
               <form id="profile-form">
-                <label style="display:block; font-size:11px; color:var(--ink-muted); margin-bottom:4px;">Nama</label>
+                <label class="field-label" for="prof-name">Nama</label>
                 <input id="prof-name" type="text" class="field" maxlength="32" required />
 
-                <label style="display:block; font-size:11px; color:var(--ink-muted); margin-bottom:4px;">Foto Profil (URL atau Upload Gambar)</label>
+                <label class="field-label" for="prof-avatar-url">Foto Profil Publik (URL atau Upload Gambar)</label>
                 <input id="prof-avatar-url" type="url" class="field" placeholder="https://..." />
-                <input id="prof-avatar-file" type="file" accept="image/*" class="field" style="padding:8px;" />
+                <input id="prof-avatar-file" type="file" accept="image/*" class="field" style="padding:9px;" />
 
                 <div style="display:flex; gap:8px;">
                   <button type="submit" class="btn-primary solid" style="flex:1;">Save Changes</button>
-                  <button type="button" id="btn-logout" class="btn-primary" style="flex:0 0 auto; width:auto; padding:11px 16px;">Logout</button>
+                  <button type="button" id="btn-logout" class="btn-primary" style="flex:0 0 auto; width:auto; padding:12px 16px;">Logout</button>
                 </div>
               </form>
             </div>
@@ -760,9 +1011,10 @@
               <div class="card-title">Add Friend (@username)</div>
               <form id="add-friend-form" style="display:flex; gap:8px;">
                 <input id="friend-username-input" type="text" class="field mono" style="margin-bottom:0;" placeholder="@username" required />
-                <button type="submit" class="mini-btn">Add</button>
+                <button type="submit" class="mini-btn">Kirim Request</button>
               </form>
-              <div id="friends-container" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+              <div id="pending-outgoing-container" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+              <div id="friends-container" style="margin-top:10px; display:flex; flex-direction:column; gap:7px;"></div>
             </div>
           </div>
         </div>
@@ -771,19 +1023,19 @@
       <!-- 4 TABS: 1. Chat, 2. Story, 3. Support, 4. Profil -->
       <nav class="bottom-tabs" aria-label="Navigasi Utama">
         <button type="button" class="tab-btn active" data-pane="pane-chat">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
           <span>Chat</span>
         </button>
         <button type="button" class="tab-btn" data-pane="pane-story">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
           <span>Story</span>
         </button>
         <button type="button" class="tab-btn" data-pane="pane-support">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 18v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 18v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path></svg>
           <span>Support</span>
         </button>
         <button type="button" class="tab-btn" data-pane="pane-profile">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           <span>Profil</span>
         </button>
       </nav>
@@ -798,13 +1050,13 @@
     const SUPABASE_ANON_KEY = "sb_publishable_GQlEAMh-nZClirnVPQyzJA_5wwugTBL";
     // =========================================================================
 
-    const THEME_KEY = "pulseroom_theme_v1";
-    const ROOM_KEY = "pulseroom_room6_v1";
-    const PROFILE_KEY = "pulseroom_profile_v1";
-    const FRIENDS_KEY = "pulseroom_friends_v1";
-    const STORIES_KEY = "pulseroom_stories_v1";
-    const MESSAGES_KEY = "pulseroom_messages_v1";
-    const LOCAL_AUTH_KEY = "pulseroom_local_session_v1";
+    const THEME_KEY = "pulseroom_theme_v2";
+    const ROOM_KEY = "pulseroom_room6_v2";
+    const PROFILE_KEY = "pulseroom_profile_v2";
+    const FRIENDS_KEY = "pulseroom_friends_v2";
+    const STORIES_KEY = "pulseroom_stories_v2";
+    const MESSAGES_KEY = "pulseroom_messages_v2";
+    const LOCAL_AUTH_KEY = "pulseroom_local_session_v2";
 
     const hasSupabase =
       SUPABASE_URL.startsWith("https://") &&
@@ -829,13 +1081,19 @@
     let roomCode = loadRoomCode();
     let profile = loadProfile();
     let friends = loadJson(FRIENDS_KEY, []);
+    let pendingRequests = [];
+    let inboxAlerts = [];
+    let publicProfiles = {}; // handle -> { display_name, avatar_url }
     let stories = loadJson(STORIES_KEY, []);
     let messagesStore = loadJson(MESSAGES_KEY, {});
+    let draftAttachment = null;
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
     let rtChannel = null;
+    let socialChannel = null;
     let appEntered = false;
+    let isRoomOnline = false;
 
     function loadJson(key, fallback) {
       try {
@@ -918,12 +1176,20 @@
       }
     }
 
-    // AES-GCM End-to-End Encryption per room/thread
+    function setRoomOnlineStatus(online) {
+      isRoomOnline = Boolean(online);
+      const led = document.getElementById("room-status-led");
+      const label = document.getElementById("room-status-text");
+      if (led) led.classList.toggle("online", isRoomOnline);
+      if (label) label.textContent = isRoomOnline ? "Online" : "Offline";
+    }
+
+    // AES-GCM End-to-End Encryption per room/DM channel
     async function deriveAesKey(channelId) {
       const enc = new TextEncoder();
       const base = await crypto.subtle.importKey(
         "raw",
-        enc.encode("pulseroom-e2ee-v1:" + channelId),
+        enc.encode("pulseroom-e2ee-v2:" + channelId),
         { name: "PBKDF2" },
         false,
         ["deriveKey"]
@@ -931,7 +1197,7 @@
       return crypto.subtle.deriveKey(
         {
           name: "PBKDF2",
-          salt: enc.encode("pulseroom-salt:" + channelId),
+          salt: enc.encode("pulseroom-salt-v2:" + channelId),
           iterations: 50000,
           hash: "SHA-256"
         },
@@ -979,6 +1245,18 @@
       return "dm_" + pair;
     }
 
+    function renderAvatarNode(handle, fallbackName, directUrl = "") {
+      const cleanHandle = normalizeHandle(handle);
+      const pub = publicProfiles[cleanHandle];
+      const url = directUrl || pub?.avatar_url || (cleanHandle === normalizeHandle(profile.handle) ? profile.avatarUrl : "");
+      const title = pub?.display_name || fallbackName || cleanHandle;
+      if (url) {
+        return `<span class="avatar-sm"><img src="${esc(url)}" alt="${esc(title)}" onerror="this.remove()" /></span>`;
+      }
+      const initial = String(title || "U").replace(/^@/, "").charAt(0).toUpperCase() || "U";
+      return `<span class="avatar-sm">${esc(initial)}</span>`;
+    }
+
     function syncProfileUI() {
       document.getElementById("top-name").textContent = profile.name || "Pengguna";
       document.getElementById("top-handle").textContent = normalizeHandle(profile.handle);
@@ -988,9 +1266,41 @@
 
       const av = document.getElementById("top-avatar");
       if (profile.avatarUrl) {
-        av.innerHTML = `<img src="${esc(profile.avatarUrl)}" alt="${esc(profile.name)}" />`;
+        av.innerHTML = `<img src="${esc(profile.avatarUrl)}" alt="${esc(profile.name)}" onerror="this.remove()" />`;
       } else {
         av.textContent = (profile.name || "P").charAt(0).toUpperCase();
+      }
+    }
+
+    async function syncPublicProfileToCloud() {
+      const handle = normalizeHandle(profile.handle);
+      publicProfiles[handle] = {
+        display_name: profile.name || "Pengguna",
+        avatar_url: profile.avatarUrl || ""
+      };
+      if (!sb) return;
+      await sb.from("user_roles").upsert({
+        user_handle: handle,
+        display_name: profile.name || "Pengguna",
+        avatar_url: profile.avatarUrl || "",
+        custom_tag: "Member",
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_handle" }).catch(() => {});
+    }
+
+    async function fetchPublicProfilesFromCloud() {
+      if (!sb) return;
+      const { data } = await sb.from("user_roles").select("user_handle, display_name, avatar_url");
+      if (Array.isArray(data)) {
+        data.forEach((row) => {
+          const h = normalizeHandle(row.user_handle);
+          if (h) {
+            publicProfiles[h] = {
+              display_name: row.display_name || h,
+              avatar_url: row.avatar_url || ""
+            };
+          }
+        });
       }
     }
 
@@ -1015,20 +1325,150 @@
       });
 
       document.getElementById("chat-peer-label").textContent =
-        activeTarget === "room" ? "Room Aktif" : "DM " + activeTarget;
+        activeTarget === "room" ? "Ruang Chat" : "DM " + activeTarget;
+    }
+
+    function renderInboxDrawer() {
+      const listEl = document.getElementById("inbox-list");
+      const badge = document.getElementById("inbox-badge");
+      const incoming = pendingRequests.filter((r) => r.status === "pending");
+      const totalBadge = incoming.length + inboxAlerts.length;
+
+      if (badge) {
+        badge.textContent = String(totalBadge);
+        badge.classList.toggle("visible", totalBadge > 0);
+      }
+
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      if (!incoming.length && !inboxAlerts.length) {
+        listEl.innerHTML = `<div style="font-size:13.5px; color:var(--ink-muted); padding:10px 0;">Belum ada permintaan pertemanan masuk atau notifikasi di Inbox.</div>`;
+        return;
+      }
+
+      incoming.forEach((req) => {
+        const senderH = normalizeHandle(req.sender_handle);
+        const item = document.createElement("div");
+        item.className = "inbox-item";
+        item.innerHTML = `
+          <div style="display:flex; align-items:center; gap:9px;">
+            ${renderAvatarNode(senderH, req.sender_name)}
+            <div style="min-width:0;">
+              <div style="font-size:14px; font-weight:800;">${esc(req.sender_name || senderH)}</div>
+              <div class="mono" style="font-size:12px; color:var(--ink-muted);">${esc(senderH)}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="mini-btn acc btn-acc">ACC</button>
+            <button type="button" class="mini-btn btn-dec">Tolak</button>
+          </div>
+        `;
+
+        item.querySelector(".btn-acc").onclick = async () => {
+          if (sb && req.id) {
+            await sb.from("friend_requests").update({ status: "accepted" }).eq("id", req.id);
+          }
+          if (!friends.includes(senderH)) {
+            friends.unshift(senderH);
+            localStorage.setItem(FRIENDS_KEY, JSON.stringify(friends));
+          }
+          pendingRequests = pendingRequests.filter((x) => x.id !== req.id);
+          renderInboxDrawer();
+          renderFriendsListInProfile();
+          renderFriendPills();
+          showToast(`Pertemanan dengan ${senderH} diterima`);
+        };
+
+        item.querySelector(".btn-dec").onclick = async () => {
+          if (sb && req.id) {
+            await sb.from("friend_requests").delete().eq("id", req.id);
+          }
+          pendingRequests = pendingRequests.filter((x) => x.id !== req.id);
+          renderInboxDrawer();
+          showToast("Permintaan ditolak");
+        };
+
+        listEl.appendChild(item);
+      });
+
+      inboxAlerts.forEach((al) => {
+        const div = document.createElement("div");
+        div.className = "inbox-item";
+        div.innerHTML = `
+          <div style="font-size:13.5px; font-weight:700;">${esc(al.title)}</div>
+          <div style="font-size:13px; color:var(--ink-muted);">${esc(al.detail)}</div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    async function fetchFriendStateFromCloud() {
+      const myHandle = normalizeHandle(profile.handle);
+      if (!sb) {
+        renderFriendsListInProfile();
+        renderFriendPills();
+        renderInboxDrawer();
+        return;
+      }
+
+      const { data, error } = await sb
+        .from("friend_requests")
+        .select("*")
+        .or(`sender_handle.eq.${myHandle},receiver_handle.eq.${myHandle}`)
+        .order("created_at", { ascending: false });
+
+      if (!error && Array.isArray(data)) {
+        const acceptedSet = new Set(friends.map((h) => normalizeHandle(h)));
+        const incomingPending = [];
+        const outgoingPending = [];
+
+        data.forEach((row) => {
+          const s = normalizeHandle(row.sender_handle);
+          const r = normalizeHandle(row.receiver_handle);
+          if (row.status === "accepted") {
+            if (s === myHandle && r && r !== myHandle) acceptedSet.add(r);
+            if (r === myHandle && s && s !== myHandle) acceptedSet.add(s);
+          } else if (row.status === "pending") {
+            if (r === myHandle && s !== myHandle) incomingPending.push(row);
+            if (s === myHandle && r !== myHandle) outgoingPending.push(row);
+          }
+        });
+
+        friends = Array.from(acceptedSet);
+        pendingRequests = incomingPending;
+        localStorage.setItem(FRIENDS_KEY, JSON.stringify(friends));
+
+        const outBox = document.getElementById("pending-outgoing-container");
+        if (outBox) {
+          outBox.innerHTML = outgoingPending.length
+            ? outgoingPending.map((o) => `<div class="mono" style="font-size:12px; color:var(--ink-muted);">Menunggu ACC: ${esc(normalizeHandle(o.receiver_handle))}</div>`).join("")
+            : "";
+        }
+      }
+
+      renderFriendsListInProfile();
+      renderFriendPills();
+      renderInboxDrawer();
     }
 
     function renderFriendsListInProfile() {
       const box = document.getElementById("friends-container");
       box.innerHTML = "";
       if (!friends.length) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--ink-muted);">Belum ada teman.</div>`;
+        box.innerHTML = `<div style="font-size:13px; color:var(--ink-muted);">Belum ada teman yang di-ACC.</div>`;
         return;
       }
       friends.forEach((h) => {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:10px; background:var(--bg-card-2);";
-        row.innerHTML = `<span class="mono" style="font-size:12px; font-weight:700;">${esc(h)}</span><button type="button" class="mini-btn">Chat</button>`;
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; padding:8px 11px; border-radius:11px; background:var(--bg-card-2);";
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:9px;">
+            ${renderAvatarNode(h, h)}
+            <span class="mono" style="font-size:13px; font-weight:700;">${esc(h)}</span>
+          </div>
+          <button type="button" class="mini-btn">Chat</button>
+        `;
         row.querySelector("button").onclick = () => {
           document.querySelector('[data-pane="pane-chat"]').click();
           selectChatTarget(h);
@@ -1084,12 +1524,13 @@
       const myHandle = normalizeHandle(profile.handle);
 
       if (!list.length) {
-        thread.innerHTML = `<div style="margin:auto; font-size:12px; color:var(--ink-muted);">Belum ada pesan terenkripsi.</div>`;
+        thread.innerHTML = `<div style="margin:auto; font-size:13.5px; color:var(--ink-muted);">Belum ada pesan di obrolan ini.</div>`;
         return;
       }
 
       list.forEach((m) => {
-        const isSelf = normalizeHandle(m.sender_handle) === myHandle;
+        const senderH = normalizeHandle(m.sender_handle);
+        const isSelf = senderH === myHandle;
         const div = document.createElement("div");
         div.className = "bubble " + (isSelf ? "self" : "other");
 
@@ -1097,22 +1538,37 @@
         if (m.attachment?.type === "image" && m.attachment?.dataUrl) {
           mediaHtml = `<img class="chat-img" src="${m.attachment.dataUrl}" alt="${esc(m.attachment.name || "gambar")}" />`;
         } else if (m.attachment?.type === "audio" && m.attachment?.dataUrl) {
-          mediaHtml = `<audio controls src="${m.attachment.dataUrl}" style="max-width:210px; height:32px; margin-top:4px;"></audio>`;
+          mediaHtml = `<audio controls src="${m.attachment.dataUrl}" style="max-width:220px; height:34px; margin-top:6px;"></audio>`;
         } else if (m.attachment?.type === "file" && m.attachment?.dataUrl) {
-          mediaHtml = `<a class="file-box" href="${m.attachment.dataUrl}" download="${esc(m.attachment.name || "file")}">📎 ${esc(m.attachment.name || "File")}</a>`;
+          mediaHtml = `<a class="file-box" href="${m.attachment.dataUrl}" download="${esc(m.attachment.name || "file")}">File: ${esc(m.attachment.name || "Lampiran")}</a>`;
         }
 
         const timeStr = new Date(m.created_at || Date.now()).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        const pubName = publicProfiles[senderH]?.display_name || m.sender_name || senderH;
+
         div.innerHTML = `
-          ${!isSelf ? `<div style="font-size:11px; font-weight:800; margin-bottom:2px;">${esc(m.sender_name || m.sender_handle)}</div>` : ""}
-          ${m.text ? `<div style="font-size:13.5px; line-height:1.4;">${esc(m.text)}</div>` : ""}
+          ${!isSelf ? `<div class="bubble-sender">${renderAvatarNode(senderH, pubName)}<span>${esc(pubName)}</span></div>` : ""}
+          ${m.text ? `<div style="font-size:14.5px; line-height:1.45;">${esc(m.text)}</div>` : ""}
           ${mediaHtml}
-          <div class="bubble-meta"><span class="mono">${esc(timeStr)}</span><span>🔒</span></div>
+          <div class="bubble-meta"><span class="mono">${esc(timeStr)}</span><span>${isSelf ? "Terkirim" : "Diterima"}</span></div>
         `;
         thread.appendChild(div);
       });
 
       thread.scrollTop = thread.scrollHeight;
+    }
+
+    function setDraft(att) {
+      draftAttachment = att;
+      const bar = document.getElementById("draft-bar");
+      const lbl = document.getElementById("draft-label");
+      if (att) {
+        lbl.textContent = att.type === "audio" ? "Voice note siap dikirim" : `Lampiran: ${att.name}`;
+        bar.classList.add("active");
+      } else {
+        lbl.textContent = "";
+        bar.classList.remove("active");
+      }
     }
 
     async function sendChatMessage(text, attachment = null) {
@@ -1143,7 +1599,7 @@
           sender_handle: myHandle,
           content: cipherText,
           created_at: plainItem.created_at
-        });
+        }).catch(() => {});
       }
     }
 
@@ -1155,7 +1611,12 @@
       }
       const ch = currentChannelKey();
       rtChannel = sb
-        .channel("rt-" + ch)
+        .channel("rt-" + ch, { config: { presence: { key: normalizeHandle(profile.handle) } } })
+        .on("presence", { event: "sync" }, () => {
+          const state = rtChannel.presenceState();
+          const activeCount = Object.keys(state || {}).length;
+          setRoomOnlineStatus(activeCount > 0);
+        })
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `room=eq.${ch}` }, async (p) => {
           const row = p.new;
           if (!row || normalizeHandle(row.sender_handle) === normalizeHandle(profile.handle)) return;
@@ -1175,6 +1636,36 @@
             renderMessages(list);
           }
         })
+        .subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            setRoomOnlineStatus(true);
+            await rtChannel.track({ handle: normalizeHandle(profile.handle), at: new Date().toISOString() }).catch(() => {});
+          } else if (status === "CHANNEL_ERROR" || status === "CLOSED" || status === "TIMED_OUT") {
+            setRoomOnlineStatus(false);
+          }
+        });
+    }
+
+    function subscribeSocialRealtime() {
+      if (!sb) return;
+      if (socialChannel) {
+        sb.removeChannel(socialChannel);
+        socialChannel = null;
+      }
+      socialChannel = sb
+        .channel("social-rt-sync")
+        .on("postgres_changes", { event: "*", schema: "public", table: "friend_requests" }, async () => {
+          await fetchFriendStateFromCloud();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "user_roles" }, async () => {
+          await fetchPublicProfilesFromCloud();
+          renderMessages(messagesStore[currentChannelKey()] || []);
+          renderStories();
+          renderFriendsListInProfile();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "user_statuses" }, async () => {
+          await fetchStoriesFromCloud();
+        })
         .subscribe();
     }
 
@@ -1184,12 +1675,14 @@
       const myHandle = normalizeHandle(profile.handle);
 
       if (!stories.length) {
-        listEl.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--ink-muted); padding:16px;">Belum ada story.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; font-size:13.5px; color:var(--ink-muted); padding:18px;">Belum ada story.</div>`;
         return;
       }
 
       stories.forEach((st) => {
-        const isMine = normalizeHandle(st.handle) === myHandle;
+        const stHandle = normalizeHandle(st.handle);
+        const isMine = stHandle === myHandle;
+        const pubAuthor = publicProfiles[stHandle]?.display_name || st.author || "Pengguna";
         const card = document.createElement("div");
         card.className = "story-card";
         const reactions = st.reactions || { "👍": 0, "❤️": 0, "😂": 0 };
@@ -1197,55 +1690,145 @@
 
         card.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <div>
-              <div style="font-size:13px; font-weight:800;">${esc(st.author)}</div>
-              <div class="mono" style="font-size:10.5px; color:var(--ink-muted);">${esc(st.handle)}</div>
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              ${renderAvatarNode(stHandle, pubAuthor)}
+              <div style="min-width:0;">
+                <div style="font-size:14px; font-weight:800;">${esc(pubAuthor)}</div>
+                <div class="mono" style="font-size:11.5px; color:var(--ink-muted);">${esc(stHandle)}</div>
+              </div>
             </div>
             ${isMine ? `<button type="button" class="mini-btn del-story">Hapus</button>` : ""}
           </div>
-          <div style="margin-top:8px; font-size:13.5px; line-height:1.45;">${esc(st.text)}</div>
-          <div class="react-row">
-            ${Object.keys(reactions).map((emo) => `<button type="button" class="react-btn" data-emo="${emo}">${emo} ${reactions[emo]}</button>`).join("")}
+          <div style="margin-top:10px; font-size:14.5px; line-height:1.5;">${esc(st.text)}</div>
+          <div class="story-actions-bar">
+            <div class="react-row">
+              ${Object.keys(reactions).map((emo) => `<button type="button" class="react-btn" data-emo="${emo}">${emo} ${reactions[emo] || 0}</button>`).join("")}
+            </div>
+            <button type="button" class="mini-btn toggle-reply-btn">Balas</button>
           </div>
-          ${replies.length ? `<div style="margin-top:8px; display:flex; flex-direction:column; gap:4px;">${replies.map((r) => `<div style="font-size:11.5px; padding:6px 8px; border-radius:8px; background:var(--bg-card-2);"><b>${esc(r.from)}:</b> ${esc(r.text)}</div>`).join("")}</div>` : ""}
-          <form class="reply-story-form" style="display:flex; gap:6px; margin-top:8px;">
-            <input type="text" class="chat-input" style="padding:7px 11px; font-size:12px;" placeholder="Balas story..." required />
-            <button type="submit" class="mini-btn">Balas</button>
+          ${replies.length ? `<div style="margin-top:10px; display:flex; flex-direction:column; gap:5px;">${replies.map((r) => `<div style="font-size:12.5px; padding:7px 10px; border-radius:9px; background:var(--bg-card-2);"><b>${esc(r.from)}:</b> ${esc(r.text)}</div>`).join("")}</div>` : ""}
+          <form class="story-reply-box">
+            <input type="text" class="chat-input" style="padding:8px 12px; font-size:13.5px;" placeholder="Tulis balasan story..." required />
+            <button type="submit" class="mini-btn acc">Kirim</button>
           </form>
         `;
 
-        card.querySelector(".del-story")?.addEventListener("click", () => {
-          stories = stories.filter((x) => x.id !== st.id);
+        const replyForm = card.querySelector(".story-reply-box");
+        const replyInput = replyForm.querySelector("input");
+
+        function openReplyBox() {
+          replyForm.classList.add("open");
+          replyInput.focus();
+        }
+
+        card.querySelector(".toggle-reply-btn").addEventListener("click", () => {
+          replyForm.classList.toggle("open");
+          if (replyForm.classList.contains("open")) replyInput.focus();
+        });
+
+        // Horizontal swipe on story card to open reply box
+        let touchStartX = 0;
+        let touchDeltaX = 0;
+        card.addEventListener("touchstart", (ev) => {
+          if (!ev.touches || !ev.touches.length) return;
+          touchStartX = ev.touches[0].clientX;
+          touchDeltaX = 0;
+          card.classList.add("swiping");
+        }, { passive: true });
+
+        card.addEventListener("touchmove", (ev) => {
+          if (!ev.touches || !ev.touches.length) return;
+          touchDeltaX = ev.touches[0].clientX - touchStartX;
+          const clamped = Math.max(-72, Math.min(72, touchDeltaX * 0.5));
+          card.style.transform = `translateX(${clamped}px)`;
+        }, { passive: true });
+
+        card.addEventListener("touchend", () => {
+          card.classList.remove("swiping");
+          card.style.transform = "";
+          if (Math.abs(touchDeltaX) >= 55) {
+            openReplyBox();
+            showToast("Geser terdeteksi: tulis balasan story");
+          }
+          touchStartX = 0;
+          touchDeltaX = 0;
+        });
+
+        card.querySelector(".del-story")?.addEventListener("click", async () => {
+          stories = stories.filter((x) => String(x.id) !== String(st.id));
           localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
           renderStories();
+          if (sb && st.id) {
+            await sb.from("user_statuses").delete().eq("id", st.id).catch(() => {});
+          }
           showToast("Story dihapus");
         });
 
         card.querySelectorAll(".react-btn").forEach((b) => {
-          b.onclick = () => {
+          b.onclick = async () => {
             const emo = b.dataset.emo;
             st.reactions = st.reactions || { "👍": 0, "❤️": 0, "😂": 0 };
             st.reactions[emo] = (st.reactions[emo] || 0) + 1;
             localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
             renderStories();
+            if (sb && st.id) {
+              await sb.from("user_statuses").update({ reactions: st.reactions }).eq("id", st.id).catch(() => {});
+            }
           };
         });
 
-        card.querySelector(".reply-story-form").addEventListener("submit", (e) => {
+        replyForm.addEventListener("submit", async (e) => {
           e.preventDefault();
-          const inp = e.target.querySelector("input");
-          const val = inp.value.trim();
+          const val = replyInput.value.trim();
           if (!val) return;
+          const newReply = { from: profile.name || myHandle, handle: myHandle, text: val, at: new Date().toISOString() };
           st.replies = st.replies || [];
-          st.replies.push({ from: profile.name || myHandle, text: val });
+          st.replies.push(newReply);
+          replyInput.value = "";
+          replyForm.classList.remove("open");
           localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
-          inp.value = "";
           renderStories();
-          showToast("Balasan terkirim");
+
+          if (sb && st.id) {
+            await sb.from("user_statuses").update({ replies: st.replies }).eq("id", st.id).catch(() => {});
+          }
+
+          if (!isMine) {
+            inboxAlerts.unshift({
+              title: `Balasan ke ${stHandle}`,
+              detail: `"${val}" pada story: ${st.text}`
+            });
+            renderInboxDrawer();
+          }
+          showToast("Balasan story terkirim");
         });
 
         listEl.appendChild(card);
       });
+    }
+
+    async function fetchStoriesFromCloud() {
+      if (!sb) {
+        renderStories();
+        return;
+      }
+      const { data, error } = await sb
+        .from("user_statuses")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(40);
+      if (!error && Array.isArray(data)) {
+        stories = data.map((row) => ({
+          id: row.id,
+          author: row.user_name || "Pengguna",
+          handle: normalizeHandle(row.user_handle),
+          text: row.content || "",
+          reactions: row.reactions && typeof row.reactions === "object" ? row.reactions : { "👍": 0, "❤️": 0, "😂": 0 },
+          replies: Array.isArray(row.replies) ? row.replies : []
+        }));
+        localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
+      }
+      renderStories();
     }
 
     async function enterMainApp(userObj, fallbackLabel = "") {
@@ -1266,6 +1849,11 @@
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
 
       cleanUrlAuthParams();
+      setRoomOnlineStatus(false);
+      await syncPublicProfileToCloud();
+      await fetchPublicProfilesFromCloud();
+      await fetchFriendStateFromCloud();
+      await fetchStoriesFromCloud();
       syncProfileUI();
       renderFriendPills();
       renderFriendsListInProfile();
@@ -1276,20 +1864,38 @@
         appEntered = true;
         await loadMessages();
         subscribeRealtime();
+        subscribeSocialRealtime();
       }
     }
 
-    // Event listeners
+    // Theme & Inbox Listeners
     document.getElementById("theme-auth-btn").onclick = () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     document.getElementById("theme-app-btn").onclick = () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 
+    document.getElementById("btn-open-inbox").onclick = async () => {
+      await fetchFriendStateFromCloud();
+      document.getElementById("inbox-backdrop").classList.add("open");
+    };
+    document.getElementById("btn-close-inbox").onclick = () => {
+      document.getElementById("inbox-backdrop").classList.remove("open");
+    };
+    document.getElementById("inbox-backdrop").onclick = (e) => {
+      if (e.target.id === "inbox-backdrop") {
+        document.getElementById("inbox-backdrop").classList.remove("open");
+      }
+    };
+
+    // Auth Tabs & Forms
     document.querySelectorAll(".auth-tab").forEach((btn) => {
       btn.onclick = () => {
         authMode = btn.dataset.mode;
         document.querySelectorAll(".auth-tab").forEach((b) => b.classList.toggle("active", b === btn));
-        document.getElementById("btn-email-submit").textContent = authMode === "signup" ? "Daftar Akun" : "Sign In";
+        const isSignup = authMode === "signup";
+        document.getElementById("auth-name-label").style.display = isSignup ? "block" : "none";
+        document.getElementById("auth-name").style.display = isSignup ? "block" : "none";
+        document.getElementById("btn-email-submit").textContent = isSignup ? "Daftar Akun" : "Sign In";
       };
     });
 
@@ -1312,20 +1918,34 @@
       e.preventDefault();
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
+      const customName = document.getElementById("auth-name").value.trim();
       if (!email || password.length < 6) return showAuthNotice("Email dan password (min. 6 karakter) wajib diisi.");
 
       if (!sb) {
-        const localUser = { id: "local_" + Date.now(), email, user_metadata: { full_name: email.split("@")[0] } };
+        const disp = customName || email.split("@")[0];
+        const localUser = { id: "local_" + Date.now(), email, user_metadata: { full_name: disp } };
+        profile.name = disp;
+        profile.handle = normalizeHandle(disp);
         localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(localUser));
-        await enterMainApp(localUser, email.split("@")[0]);
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        await enterMainApp(localUser, disp);
         return;
       }
 
       if (authMode === "signup") {
-        const { data, error } = await sb.auth.signUp({ email, password });
+        if (customName) {
+          profile.name = customName;
+          profile.handle = normalizeHandle(customName);
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        }
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: customName || email.split("@")[0] } }
+        });
         if (error) return showAuthNotice(error.message);
         if (data?.user && data?.session) {
-          await enterMainApp(data.user, email.split("@")[0]);
+          await enterMainApp(data.user, customName || email.split("@")[0]);
         } else {
           showAuthNotice("Pendaftaran berhasil. Cek inbox email untuk konfirmasi lalu Sign In.");
         }
@@ -1336,6 +1956,7 @@
       }
     };
 
+    // 4 Bottom Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
@@ -1343,23 +1964,35 @@
       };
     });
 
+    // Chat Composer, Attachment & Voice Note
     document.getElementById("chat-form").onsubmit = async (e) => {
       e.preventDefault();
       const inp = document.getElementById("chat-text");
       const txt = inp.value.trim();
-      if (!txt) return;
+      if (!txt && !draftAttachment) return;
+      const att = draftAttachment;
       inp.value = "";
-      await sendChatMessage(txt);
+      setDraft(null);
+      await sendChatMessage(txt, att);
+    };
+
+    document.getElementById("btn-clear-draft").onclick = () => {
+      setDraft(null);
+      document.getElementById("file-picker").value = "";
     };
 
     document.getElementById("btn-attach").onclick = () => document.getElementById("file-picker").click();
     document.getElementById("file-picker").onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast("Ukuran file maksimal 2.5 MB");
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = () => {
         const isImg = file.type.startsWith("image/");
-        await sendChatMessage("", {
+        setDraft({
           type: isImg ? "image" : "file",
           name: file.name,
           dataUrl: reader.result
@@ -1370,55 +2003,94 @@
     };
 
     document.getElementById("btn-voice").onclick = async () => {
+      const voiceBtn = document.getElementById("btn-voice");
       if (!isRecording) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mediaRecorder = new MediaRecorder(stream);
           audioChunks = [];
-          mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+          };
           mediaRecorder.onstop = () => {
             stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
             const reader = new FileReader();
-            reader.onload = () => sendChatMessage("", { type: "audio", name: "voice-note.webm", dataUrl: reader.result });
+            reader.onload = () => {
+              setDraft({ type: "audio", name: "voice-note.webm", dataUrl: reader.result });
+              showToast("Voice note siap dikirim");
+            };
             reader.readAsDataURL(blob);
           };
           mediaRecorder.start();
           isRecording = true;
-          showToast("Merekam voice note... klik lagi untuk kirim");
+          voiceBtn.classList.add("recording");
+          showToast("Merekam voice note... klik lagi untuk stop");
         } catch (_) {
           showToast("Izin mikrofon ditolak");
         }
       } else {
         mediaRecorder?.stop();
         isRecording = false;
+        voiceBtn.classList.remove("recording");
       }
     };
 
-    document.getElementById("story-form").onsubmit = (e) => {
+    // Story Form
+    document.getElementById("story-form").onsubmit = async (e) => {
       e.preventDefault();
       const inp = document.getElementById("story-input");
       const text = inp.value.trim();
       if (!text) return;
-      stories.unshift({
+      const myHandle = normalizeHandle(profile.handle);
+      const authorName = profile.name || "Pengguna";
+      const reactions = { "👍": 0, "❤️": 0, "😂": 0 };
+      const replies = [];
+
+      let created = {
         id: "st_" + Date.now(),
-        author: profile.name || "Pengguna",
-        handle: normalizeHandle(profile.handle),
+        author: authorName,
+        handle: myHandle,
         text,
-        reactions: { "👍": 0, "❤️": 0, "😂": 0 },
-        replies: []
-      });
+        reactions,
+        replies
+      };
+
+      if (sb) {
+        const { data, error } = await sb
+          .from("user_statuses")
+          .insert({
+            user_id: currentUser?.id || null,
+            user_name: authorName,
+            user_handle: myHandle,
+            visibility: "public",
+            content: text,
+            reactions,
+            replies
+          })
+          .select()
+          .maybeSingle();
+        if (!error && data) {
+          created.id = data.id;
+        }
+      }
+
+      stories.unshift(created);
       localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
       inp.value = "";
       renderStories();
       showToast("Story diposting");
     };
 
+    // Profile 6-Digit Room Controls
     document.getElementById("btn-new-room").onclick = () => {
       roomCode = gen6Digits();
       localStorage.setItem(ROOM_KEY, roomCode);
       syncProfileUI();
-      if (activeTarget === "room") loadMessages();
+      if (activeTarget === "room") {
+        loadMessages();
+        subscribeRealtime();
+      }
       showToast("Kode room baru dibuat");
     };
 
@@ -1429,13 +2101,21 @@
       localStorage.setItem(ROOM_KEY, roomCode);
       document.getElementById("join-room-input").value = "";
       syncProfileUI();
-      if (activeTarget === "room") loadMessages();
+      if (activeTarget === "room") {
+        loadMessages();
+        subscribeRealtime();
+      }
       showToast("Masuk ke room");
     };
 
+    // Profile Edit & Logout
     document.getElementById("prof-avatar-file").onchange = (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
+      if (f.size > 1.5 * 1024 * 1024) {
+        showToast("Foto profil maksimal 1.5 MB");
+        return;
+      }
       const r = new FileReader();
       r.onload = () => {
         document.getElementById("prof-avatar-url").value = r.result;
@@ -1443,16 +2123,21 @@
       r.readAsDataURL(f);
     };
 
-    document.getElementById("profile-form").onsubmit = (e) => {
+    document.getElementById("profile-form").onsubmit = async (e) => {
       e.preventDefault();
       profile.name = document.getElementById("prof-name").value.trim() || "Pengguna";
       profile.avatarUrl = document.getElementById("prof-avatar-url").value.trim();
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      await syncPublicProfileToCloud();
       syncProfileUI();
-      showToast("Profil disimpan");
+      renderMessages(messagesStore[currentChannelKey()] || []);
+      renderStories();
+      renderFriendsListInProfile();
+      showToast("Profil publik disimpan");
     };
 
     document.getElementById("btn-logout").onclick = async () => {
+      setRoomOnlineStatus(false);
       localStorage.removeItem(LOCAL_AUTH_KEY);
       if (sb) await sb.auth.signOut().catch(() => {});
       currentUser = null;
@@ -1460,25 +2145,65 @@
       switchScreen("screen-auth");
     };
 
-    document.getElementById("add-friend-form").onsubmit = (e) => {
+    // Add Friend by @username (Pending until accepted)
+    document.getElementById("add-friend-form").onsubmit = async (e) => {
       e.preventDefault();
-      const h = normalizeHandle(document.getElementById("friend-username-input").value);
-      if (!friends.includes(h)) {
-        friends.unshift(h);
-        localStorage.setItem(FRIENDS_KEY, JSON.stringify(friends));
+      const targetHandle = normalizeHandle(document.getElementById("friend-username-input").value);
+      const myHandle = normalizeHandle(profile.handle);
+      if (!targetHandle || targetHandle === "@pengguna") return;
+      if (targetHandle === myHandle) {
+        showToast("Tidak bisa menambah username sendiri");
+        return;
       }
+
+      if (sb) {
+        const { data: existing } = await sb
+          .from("friend_requests")
+          .select("id, status")
+          .eq("sender_handle", myHandle)
+          .eq("receiver_handle", targetHandle)
+          .maybeSingle();
+
+        if (existing?.status === "accepted") {
+          if (!friends.includes(targetHandle)) {
+            friends.unshift(targetHandle);
+            localStorage.setItem(FRIENDS_KEY, JSON.stringify(friends));
+          }
+          showToast(`${targetHandle} sudah berteman`);
+        } else if (!existing) {
+          await sb.from("friend_requests").insert({
+            sender_handle: myHandle,
+            sender_name: profile.name || "Pengguna",
+            receiver_handle: targetHandle,
+            status: "pending"
+          });
+          showToast(`Permintaan ke ${targetHandle} menunggu ACC`);
+        } else {
+          showToast(`Permintaan ke ${targetHandle} masih pending`);
+        }
+        await fetchFriendStateFromCloud();
+      } else {
+        pendingRequests.push({
+          id: "req_" + Date.now(),
+          sender_handle: myHandle,
+          sender_name: profile.name || "Pengguna",
+          receiver_handle: targetHandle,
+          status: "pending"
+        });
+        showToast(`Permintaan ke ${targetHandle} menunggu ACC`);
+      }
+
       document.getElementById("friend-username-input").value = "";
-      renderFriendsListInProfile();
-      renderFriendPills();
-      showToast("Teman ditambahkan");
     };
 
+    // App Bootstrap
     (async function init() {
       applyTheme(localStorage.getItem(THEME_KEY) || "dark");
       syncProfileUI();
       renderFriendsListInProfile();
       renderFriendPills();
       renderStories();
+      renderInboxDrawer();
 
       if (!sb) {
         const savedLocal = loadJson(LOCAL_AUTH_KEY, null);
@@ -1501,6 +2226,7 @@
         if (sessionState?.user) {
           await enterMainApp(sessionState.user);
         } else if (event === "SIGNED_OUT") {
+          setRoomOnlineStatus(false);
           currentUser = null;
           appEntered = false;
           switchScreen("screen-auth");
